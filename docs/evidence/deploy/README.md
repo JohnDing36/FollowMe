@@ -10,7 +10,7 @@
 | 规格 | Flexus 应用服务器 L，2 核 2 GiB，系统盘 40 GiB |
 | 镜像 | Ubuntu 24.04.4 LTS |
 | 地域 | 西南-贵阳一（`cn-southwest-2`） |
-| 公网 IP | `1.95.4.99` |
+| 公网地址 | 主用 `http://1.95.4.99/`（80→8080 转发，`followme-port80.service`）；备用 `http://1.95.4.99:8080/` |
 | 部署内容 | `apps/server/src`（纯标准库，无第三方依赖）|
 | 进程 | `systemd` 单元 `followme.service`，监听 `0.0.0.0:8080`，常驻内存约 14 MB |
 | 安全组 | `sg-default-smb`：入方向放行 TCP 22 / 80 / 8080，源地址 `0.0.0.0/0` |
@@ -43,4 +43,4 @@ curl -s -X POST http://1.95.4.99:8080/api/chat \
 1. 服务端是**纯标准库**实现，实例上没有 `pip install` 任何东西，也没有 Docker；因此“能不能跑”不依赖网络与第三方源。
 2. `MAAS_API_KEY` 只写在实例的 `/etc/followme/env`（权限 `600`，属主 root），**没有**进入仓库、没有进入截图、没有进入本目录的 JSON。
 3. 入方向对 `0.0.0.0/0` 放行了 22 / 80 / 8080。22 保持开放是方便随时运维，为此装了 `fail2ban`（sshd jail：5 次失败封 1 小时，`fail2ban-client status sshd` 可查）；8080 由服务端自带的限流兜底（默认 60 次/分钟 + 单会话配额），不需要额外网关。
-4. 服务端带 `FOLLOWME_API_TOKEN` 开关：填了它以后所有 `/api/*` 调用都要带 `Authorization`，用于对外暴露时收紧写接口；演示期间保持为空以便评委直接点开体验。
+4. 服务端带 `FOLLOWME_API_TOKEN` 开关：填了它以后所有写接口及会话查询都要带 `X-FollowMe-Token: <token>` 或 `Authorization: Bearer <token>` 请求头，用于对外暴露时收紧写接口；演示期间保持为空以便评委直接点开体验。

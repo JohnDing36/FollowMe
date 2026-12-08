@@ -4,6 +4,7 @@
 the whole API can be exercised in tests without opening a socket, and so the
 transport (stdlib http.server here) can be replaced by any other host.
 """
+import hmac
 import json
 import threading
 import time
@@ -12,10 +13,12 @@ from uuid import uuid4
 
 from . import web
 from .maas import ModelError
+from .privacy import PrivacyShield
 from .store import Store
 
 MAX_MESSAGE_CHARS = 4000
 MAX_TITLE_CHARS = 200
+MAX_HISTORY_TURNS = 6
 JSON_TYPE = "application/json; charset=utf-8"
 
 
@@ -87,7 +90,14 @@ class Application:
         self.store = (store or Store(config.db_path)).init()
         self.model = model
         self.limiter = RateLimiter(config.rate_limit_per_minute)
-        self._counters = {"requests": 0, "model_calls": 0, "model_errors": 0, "rate_limited": 0}
+        self.privacy = PrivacyShield()
+        self._counters = {
+            "requests": 0,
+            "model_calls": 0,
+            "model_errors": 0,
+            "rate_limited": 0,
+            "privacy_masked": 0,
+        }
         self._counter_lock = threading.Lock()
         self._started = time.monotonic()
 
@@ -97,10 +107,15 @@ class Application:
             self._counters[name] = self._counters.get(name, 0) + amount
 
     def _authorized(self, request):
-        if not self.config.api_token:
+        expected = self.config.api_token
+        if not expected:
             return True
-        supplied = request.headers.get("x-followme-token", "")
-        return supplied == self.config.api_token
+        supplied = request.headers.get("x-followme-token", "").strip()
+        if not supplied:
+            auth = request.headers.get("authorization", "").strip()
+            if auth.lower().startswith("bearer "):
+                supplied = auth[7:].strip()
+        return bool(supplied) and hmac.compare_digest(supplied, expected)
 
     def _payload(self, request):
         if len(request.body) > self.config.max_body:
@@ -192,15 +207,46 @@ class Application:
         session_id = payload.get("session_id")
         if session_id is not None and not isinstance(session_id, str):
             raise BadRequest("session_id 必须是字符串", code="SESSION_ID_INVALID")
-        sid = self.store.ensure_session(session_id)
-        self.store.append_message(sid, "user", message.strip())
+        clean_message = message.strip()
+        privacy_enabled = getattr(self.config, "privacy_enabled", True)
+        if privacy_enabled:
+            outbound_message, mapping, masked_items = self.privacy.mask(clean_message)
+        else:
+            outbound_message, mapping, masked_items = clean_message, {}, []
+
+        prior_history = []
+        if session_id:
+            prior_history = [
+                {"role": item["role"], "content": item["content"]}
+                for item in self.store.messages(session_id, limit=MAX_HISTORY_TURNS * 2)
+            ]
+
         self._count("model_calls")
-        result = self.model.chat(message.strip())
+        if masked_items:
+            self._count("privacy_masked", len(masked_items))
+
+        if prior_history:
+            result = self.model.chat(outbound_message, history=prior_history)
+        else:
+            result = self.model.chat(outbound_message)
+
+        sid = self.store.ensure_session(session_id)
+        self.store.append_message(sid, "user", outbound_message)
         self.store.append_message(sid, "assistant", result["reply"],
                                   model=result["model"], latency_ms=result["latency_ms"])
+
+        restored_reply, restored_count = self.privacy.restore(result["reply"], mapping)
         body = dict(result)
+        body["reply"] = restored_reply
         body["session_id"] = sid
         body["quota_remaining"] = remaining
+        body["privacy"] = {
+            "enabled": privacy_enabled,
+            "masked_count": len(masked_items),
+            "items": masked_items,
+            "masked_preview": outbound_message if masked_items else None,
+            "restored_count": restored_count,
+        }
         return Response.json(body)
 
     def _session_messages(self, request, session_id):

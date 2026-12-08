@@ -19,12 +19,13 @@ apps/server/
 ├── src/followme_server/
 │   ├── api.py        路由与业务（与传输层无关，可脱离 socket 测试）
 │   ├── config.py     环境变量解析与校验，密钥不进日志、不进响应
-│   ├── maas.py       MaaS 兼容接口客户端：单次请求、不重试、不跟随重定向
+│   ├── maas.py       MaaS 兼容接口客户端：单次请求、多轮历史、reasoning_effort 控制、不重定向
+│   ├── privacy.py    出域可逆隐私脱敏网关（零明文出域、零明文落库、本地还原）
 │   ├── store.py      SQLite 会话/消息/任务存储（换成托管 RDS 只改这一层）
 │   ├── server.py     标准库 HTTP 传输与进程入口
 │   ├── client.py     调用方一侧的连接对象（桌面端将来持有的那一端）
-│   └── web.py        单页控制台（无 CDN、无构建步骤）
-├── tests/            39 个用例，全部离线运行
+│   └── web.py        单页控制台（无 CDN、无构建步骤、支持 Markdown 与脱敏实况面板）
+├── tests/            全部离线运行（覆盖接口、隐私脱敏、多轮历史与配置校验）
 ├── codearts/pipeline.yaml  码道流水线参考模板
 ├── Dockerfile / docker-compose.yml / deploy.sh
 └── .env.example
@@ -44,8 +45,8 @@ apps/server/
 | GET | `/api/tasks?status=open\|done` | 任务列表 |
 | POST | `/api/tasks/{id}/done` | 完成任务 |
 
-设置 `FOLLOWME_API_TOKEN` 后，所有写接口要求请求头 `X-FollowMe-Token` 与之一致；
-`/api/chat` 还受 `FOLLOWME_RATE_LIMIT`（默认 60 次/分钟/IP）保护。
+设置 `FOLLOWME_API_TOKEN` 后，所有写接口与会话历史查询要求请求头 `X-FollowMe-Token: <token>` 或 `Authorization: Bearer <token>` 与之一致；
+`/api/chat` 受 `FOLLOWME_RATE_LIMIT`（默认 60 次/分钟/IP）保护，并默认开启可逆隐私脱敏网关（零明文出域、零明文落库）。
 
 ## 桌面端如何接入
 

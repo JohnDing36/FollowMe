@@ -9,6 +9,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 DEFAULT_MODEL = "deepseek-v4.1-flash"
+DEFAULT_REASONING_EFFORT = "none"
+VALID_REASONING_EFFORTS = frozenset({"none", "low", "medium", "high", "max", "default"})
 
 
 class ConfigError(ValueError):
@@ -46,9 +48,11 @@ class ServerConfig:
     maas_api_key: str = field(default="", repr=False)
     maas_model: str = DEFAULT_MODEL
     maas_timeout: int = 30
+    maas_reasoning_effort: str = DEFAULT_REASONING_EFFORT
     max_body: int = 65536
     api_token: str = field(default="", repr=False)
     rate_limit_per_minute: int = 60
+    privacy_enabled: bool = True
     version: str = "1.0.0"
 
     @property
@@ -65,6 +69,8 @@ class ServerConfig:
             "endpoint_host": _host_only(self.maas_base_url),
             "auth_required": bool(self.api_token),
             "rate_limit_per_minute": self.rate_limit_per_minute,
+            "reasoning_effort": self.maas_reasoning_effort,
+            "privacy_gateway": self.privacy_enabled,
         }
 
 
@@ -81,6 +87,9 @@ def load_config(environ=None):
     base_url = _text(source, "MAAS_BASE_URL").rstrip("/")
     if base_url and not base_url.startswith(("http://", "https://")):
         raise ConfigError("MAAS_BASE_URL 必须以 http:// 或 https:// 开头")
+    reasoning_effort = _text(source, "MAAS_REASONING_EFFORT", DEFAULT_REASONING_EFFORT).lower()
+    if reasoning_effort not in VALID_REASONING_EFFORTS:
+        raise ConfigError("MAAS_REASONING_EFFORT 必须是 none/low/medium/high/max/default 之一")
     return ServerConfig(
         host=_text(source, "FOLLOWME_HOST", "0.0.0.0"),
         port=_positive_int(source, "FOLLOWME_PORT", 8080, low=1, high=65535),
@@ -89,6 +98,7 @@ def load_config(environ=None):
         maas_api_key=_text(source, "MAAS_API_KEY"),
         maas_model=_text(source, "MAAS_MODEL", DEFAULT_MODEL),
         maas_timeout=_positive_int(source, "MAAS_TIMEOUT", 30, low=1, high=120),
+        maas_reasoning_effort=reasoning_effort,
         max_body=_positive_int(source, "FOLLOWME_MAX_BODY", 65536, low=1024, high=1_048_576),
         api_token=_text(source, "FOLLOWME_API_TOKEN"),
         rate_limit_per_minute=_positive_int(source, "FOLLOWME_RATE_LIMIT", 60, low=1, high=6000),

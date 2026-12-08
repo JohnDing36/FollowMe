@@ -11,9 +11,13 @@ from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 MAX_REPLY_CHARS = 8000
+MAX_HISTORY_MESSAGES = 12
 SYSTEM_PROMPT = (
-    "你是 FollowMe 的云端助手：面向使用 Excel/WPS 处理表格的用户，"
-    "回答要具体、可执行，涉及单元格时给出地址，不确定就说明缺失哪些信息。"
+    "你是 FollowMe 的云端只读助手：面向使用 Excel/WPS 处理表格的用户。"
+    "你绝不代替用户修改文件，而是给出具体、可执行的核查与操作步骤；"
+    "涉及单元格时请明确给出单元格地址和公式；不确定就指出缺失的信息。"
+    "若输入中出现 [PRIVACY:NAME_1]、[PRIVACY:PHONE_1]、[PRIVACY:AMT_1] 等占位符，"
+    "说明隐私网关已自动脱敏，请在回答中按原样保留这些占位符，无需提醒用户再次脱敏。"
 )
 
 
@@ -57,18 +61,26 @@ class MaasClient:
     def ready(self):
         return self._config.model_ready
 
-    def chat(self, message, *, system=SYSTEM_PROMPT, max_tokens=1024):
+    def chat(self, message, *, history=None, system=SYSTEM_PROMPT, max_tokens=1024):
         if not self.ready:
             raise ModelError("模型未配置：缺少 MAAS_BASE_URL / MAAS_API_KEY", code="MODEL_NOT_CONFIGURED")
+        messages = [{"role": "system", "content": system}]
+        if history:
+            for item in list(history)[-MAX_HISTORY_MESSAGES:]:
+                role = item.get("role")
+                content = item.get("content")
+                if role in ("user", "assistant") and isinstance(content, str) and content.strip():
+                    messages.append({"role": role, "content": content.strip()})
+        messages.append({"role": "user", "content": message})
         body = {
             "model": self._config.maas_model,
             "stream": False,
             "max_tokens": max_tokens,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": message},
-            ],
+            "messages": messages,
         }
+        effort = getattr(self._config, "maas_reasoning_effort", "")
+        if effort and effort != "default":
+            body["reasoning_effort"] = effort
         payload = json.dumps(body, ensure_ascii=False, allow_nan=False).encode("utf-8")
         url = self._config.maas_base_url + "/chat/completions"
         headers = {

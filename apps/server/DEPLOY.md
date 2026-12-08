@@ -100,7 +100,7 @@ python -c "from followme_server.client import CloudSession; s=CloudSession('http
 控制台操作（照抄 `codearts/pipeline.yaml` 里的命令即可）：
 
 1. 码道 / CodeArts → 流水线 → 新建流水线，代码源选 GitHub 仓库 `JohnDing36/FollowMe`。
-2. 阶段一「代码检查」：shell 步骤跑 `python -m pytest apps/server -q`（39 个用例，约 1 秒）。
+2. 阶段一「代码检查」：shell 步骤跑 `python -m pytest apps/server -q`（46 个用例，约 1 秒）。
 3. 阶段二「构建与推送」：两条 shell 步骤，`docker build -f apps/server/Dockerfile -t followme-cloud:${IMAGE_TAG} .`
    与 `docker tag/push` 到 `swr.cn-southwest-2.myhuaweicloud.com/<组织>/followme-cloud`。
 4. 阶段三「部署」：把 `pipeline.yaml` 里的 `docker run` 那几条贴进主机部署步骤，
@@ -143,7 +143,7 @@ python -c "from followme_server.client import CloudSession; s=CloudSession('http
 - **不建议为初赛买托管 RDS/Redis**：演示库与本机同容器即可，生产切换只需替换
   `apps/server/src/followme_server/store.py` 这一层（接口 `ensure_session / append_message /
   messages / create_task / list_tasks / complete_task / stats` 不变）。
-- 晋级后要求作品开源至社区（GitHub 仓库已经公开，本轮补充了云端服务与服务端测试）。
+- 晋级后按赛题要求将作品开源至社区（当前仓库为私有，已补齐云端服务、脱敏网关与服务端测试）。
 - 代金券到位后可直接把实例换成 4C8G，无需改代码：镜像与配置完全一致。
 
 ## 9. 实战记录：已在一台真实实例上跑通（2026-12-08）
@@ -155,9 +155,9 @@ python -c "from followme_server.client import CloudSession; s=CloudSession('http
 | --- | --- |
 | 实例 | `Ubuntu-cn-southwest-2-33S7`（`hcss-ecs-d851`），Flexus L 2C2G / 40G，Ubuntu 24.04.4 LTS |
 | 地域 | 西南-贵阳一 `cn-southwest-2` |
-| 公网 | `http://1.95.4.99:8080` |
+| 公网 | 主用 `http://1.95.4.99/`（80→8080 iptables 转发，`followme-port80.service` 持久化）；备用 `http://1.95.4.99:8080/` |
 | 托管 | `systemd` 单元 `followme.service`（`Restart=always`），`ExecStart=/usr/bin/python3 -m followme_server` |
-| 配置 | `/etc/followme/env`（`600`）放 `MAAS_BASE_URL` / `MAAS_API_KEY` / `MAAS_MODEL=deepseek-v4.1-flash-1017` / `FOLLOWME_PORT=8080` |
+| 配置 | `/etc/followme/env`（`600`）放 `MAAS_BASE_URL` / `MAAS_API_KEY` / `MAAS_MODEL=deepseek-v4.1-flash-1017` / `MAAS_REASONING_EFFORT=none` / `FOLLOWME_PORT=8080` |
 | 代码位置 | `/opt/followme/apps/server/src`，`PYTHONPATH` 指向它，数据落 `/var/lib/followme/followme.db` |
 | 实测 | `/healthz` → `{"status":"ok","model":"ready"}`；`/api/chat` 一次真实对话 1857 ms、103 tokens；浏览器对话 5031 ms |
 
@@ -172,6 +172,7 @@ sudo tee /etc/followme/env >/dev/null <<'EOF'
 MAAS_BASE_URL=https://api.modelarts-maas.com/openai/v1
 MAAS_API_KEY=填你自己的
 MAAS_MODEL=deepseek-v4.1-flash-1017
+MAAS_REASONING_EFFORT=none
 FOLLOWME_HOST=0.0.0.0
 FOLLOWME_PORT=8080
 FOLLOWME_DB_PATH=/var/lib/followme/followme.db
