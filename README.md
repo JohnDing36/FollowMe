@@ -4,6 +4,8 @@
 
 FollowMe 坚持 **“只读本地权威 + 可逆隐私脱敏网关 + L1/L2 双层混合感知 + 华为云 ModelArts Studio（MaaS）端云分级路由”** 架构：绝不自动替用户点击鼠标或篡改业务文件，而是通过高 DPI 呼吸光环非侵入式引导人类完成核查与确认。
 
+> **接手这个项目？** 先读 [docs/HANDOVER.md](docs/HANDOVER.md)：账号与凭证归属、代码地图、新机器启动、云端维护、证据复核、已知坑、交接检查单，一份到底。
+
 ---
 
 ## 核心能力
@@ -139,6 +141,7 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 | [docs/SETUP.md](docs/SETUP.md) | 原核心只读采集器环境与历史操作说明 |
 | [docs/evidence/README.md](docs/evidence/README.md) | 开发与运行证据：码道会话记录、MaaS 实调日志与可复核脚本 |
 | [docs/evidence/deploy/README.md](docs/evidence/deploy/README.md) | 公网部署证据：实例信息、`/healthz` 与 `/api/chat` 原始响应、浏览器实测截图 |
+| [docs/HANDOVER.md](docs/HANDOVER.md) | **交接文档**：账号与凭证归属、代码地图、本机/云端启动、证据复核与已知坑 |
 
 ---
 
