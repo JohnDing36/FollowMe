@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://followme.local/schema/dataset.schema.json",
+  "title": "FollowMe Unified Dataset v0.1",
+  "description": "A workbook imported by FollowMe, represented as one or more two-dimensional tables. All timestamps are ISO 8601 strings in UTC. Cell-level type checking is defined by each column; the reference validator followme.protocol.validate_dataset performs the deep checks that JSON Schema cannot express (row width, row_count, per-column cell types).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "name",
+    "source",
+    "tables"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+(?:\\.[0-9]+){1,2}$",
+      "description": "Protocol version, for example 0.1."
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Globally unique identifier of this dataset."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human readable dataset name."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "app",
+        "file_name",
+        "sheet_count",
+        "imported_at"
+      ],
+      "properties": {
+        "app": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Application that produced the dataset."
+        },
+        "file_name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Original workbook file name."
+        },
+        "sheet_count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of sheets found in the workbook."
+        },
+        "imported_at": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "(?:Z|[+-]00:00)$",
+          "description": "Import timestamp, ISO 8601 UTC, for example 2026-11-13T09:30:00Z."
+        }
+      }
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/table"
+      }
+    }
+  },
+  "$defs": {
+    "columnType": {
+      "enum": [
+        "string",
+        "number",
+        "integer",
+        "boolean",
+        "date",
+        "any"
+      ]
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "nullable",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "$ref": "#/$defs/columnType"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "columns",
+        "rows",
+        "row_count"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Table name, usually the sheet name."
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "rows": {
+          "type": "array",
+          "description": "Row-major values. Each row must have exactly one value per column; value types follow the column definition. Empty tables are allowed.",
+          "items": {
+            "type": "array"
+          }
+        },
+        "row_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of rows; must equal the length of rows."
+        }
+      }
+    }
+  }
+}

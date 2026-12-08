@@ -1,0 +1,39 @@
+{
+  "schema_version": 0.1,
+  "dataset_id": "",
+  "source": {
+    "app": "followme-excel-adapter",
+    "sheet_count": "2",
+    "imported_at": "2026-11-13 09:30:00"
+  },
+  "tables": [
+    {
+      "name": "Orders",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "text",
+          "nullable": false,
+          "description": "订单编号"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "nullable": false,
+          "description": "含税金额"
+        },
+        {
+          "name": "paid",
+          "type": "boolean",
+          "nullable": false,
+          "description": "是否已付款"
+        }
+      ],
+      "rows": [
+        ["SO-1001", "128.5", true],
+        ["SO-1002", 99.0, null]
+      ],
+      "row_count": 3
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": "0.1",
+  "dataset_id": "ds_20261113_sales",
+  "name": "2026 Q4 销售台账",
+  "source": {
+    "app": "followme-excel-adapter",
+    "file_name": "sales_2026Q4.xlsx",
+    "sheet_count": 2,
+    "imported_at": "2026-11-13T09:30:00Z"
+  },
+  "tables": [
+    {
+      "name": "Orders",
+      "columns": [
+        {
+          "name": "order_id",
+          "type": "string",
+          "nullable": false,
+          "description": "订单编号"
+        },
+        {
+          "name": "amount",
+          "type": "number",
+          "nullable": false,
+          "description": "含税金额"
+        },
+        {
+          "name": "quantity",
+          "type": "integer",
+          "nullable": false,
+          "description": "商品数量"
+        },
+        {
+          "name": "paid",
+          "type": "boolean",
+          "nullable": false,
+          "description": "是否已付款"
+        },
+        {
+          "name": "order_date",
+          "type": "date",
+          "nullable": true,
+          "description": "下单日期"
+        },
+        {
+          "name": "remark",
+          "type": "any",
+          "nullable": true,
+          "description": "自由备注"
+        }
+      ],
+      "rows": [
+        ["SO-1001", 128.5, 2, true, "2026-11-01", "VIP"],
+        ["SO-1002", 99.0, 1, false, null, null]
+      ],
+      "row_count": 2
+    },
+    {
+      "name": "Summary",
+      "columns": [
+        {
+          "name": "month",
+          "type": "string",
+          "nullable": false,
+          "description": "月份"
+        },
+        {
+          "name": "total",
+          "type": "number",
+          "nullable": false,
+          "description": "月度总额"
+        }
+      ],
+      "rows": [
+        ["2026-11", 227.5]
+      ],
+      "row_count": 1
+    }
+  ]
+}
