@@ -34,16 +34,23 @@ ensure_env() {
 
 wait_healthy() {
   local port="${FOLLOWME_PORT:-8080}"
-  for _ in $(seq 1 30); do
-    if python3 - "$port" <<'PY' 2>/dev/null
+  local i
+  for i in $(seq 1 30); do
+    if command -v curl >/dev/null 2>&1; then
+      curl -fsS "http://127.0.0.1:${port}/healthz" >/dev/null 2>&1 && { info "健康检查通过：http://127.0.0.1:${port}/healthz"; return 0; }
+    elif command -v python3 >/dev/null 2>&1; then
+      python3 - "$port" <<'PY' 2>/dev/null && { info "健康检查通过：http://127.0.0.1:${port}/healthz"; return 0; }
 import sys, urllib.request
 port = sys.argv[1]
 with urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=3) as response:
     sys.exit(0 if response.status == 200 else 1)
 PY
-    then
-      info "健康检查通过：http://127.0.0.1:${port}/healthz"
-      return 0
+    else
+      info "未找到 curl 或 python3，改用容器健康状态判断"
+      if $compose ps --format '{{.Name}} {{.Status}}' 2>/dev/null | grep -q 'healthy'; then
+        info "健康检查通过（容器状态 healthy）"
+        return 0
+      fi
     fi
     sleep 2
   done

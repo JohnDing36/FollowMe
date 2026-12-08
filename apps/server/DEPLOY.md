@@ -10,7 +10,7 @@
 | 云服务器 | Flexus 应用服务器 L，2C2G（免费试用即可） | 4C8G 只影响并发体验，不影响功能 |
 | 系统 | Ubuntu 22.04 / 24.04 或 Huawei Cloud EulerOS | 自带 Docker 的镜像更省事 |
 | 网络 | 安全组放行入方向 8080/TCP | 也可用 80 + 反向代理，演示用 8080 足够 |
-| 模型 | MaaS 已开通 `deepseek-v4.1-flash` 并创建 API Key | 贵阳一可用 |
+| 模型 | MaaS 已开通 `deepseek-v4.1-flash` 并创建 API Key | 贵阳一可用；服务名带版本号（实测 `deepseek-v4.1-flash-1017`），以控制台「调用说明」为准 |
 | 码道 | 已开通体验版（当前仅北京四可开） | 跨区部署的说明见 §5 |
 
 > 内存不是瓶颈：服务端只用标准库 + 一个 SQLite 文件，实测常驻内存约 30 MB。
@@ -47,6 +47,10 @@ vim .env                # 至少填 MAAS_API_KEY；MAAS_BASE_URL / MAAS_MODEL �
 脚本会依次做：检查 Docker 与 Compose → 校验 `.env` 三项必填 → `docker compose up -d --build`
 → 每 2 秒轮询 `/healthz`，最多 60 秒 → 打印访问地址。健康检查失败会直接给出看日志的命令。
 
+> 想在宿主机上直接看数据库文件，把 compose 里的命名卷换成 `- ./data:/data` 时，
+> 记得先 `sudo mkdir -p data && sudo chown 10001:10001 data`
+> ——镜像内以 UID 10001 的非 root 用户运行，目录归属不对会报 `unable to open database file`。
+
 其他子命令：
 
 ```bash
@@ -65,12 +69,12 @@ curl -fsS http://127.0.0.1:8080/healthz
 # {"status":"ok","service":"followme-cloud","version":"1.0.0","database":"ok","model":"ready","uptime_s":12}
 
 curl -fsS http://127.0.0.1:8080/api/overview
-# {"version":"1.0.0","model":"deepseek-v4.1-flash","model_ready":true,...}
+# {"version":"1.0.0","model":"deepseek-v4.1-flash-1017","model_ready":true,...}
 
 curl -fsS -X POST http://127.0.0.1:8080/api/chat \
   -H 'Content-Type: application/json' \
   -d '{"message":"用三句话说明这张月度销售表应该先核对哪几列"}'
-# {"reply":"...","model":"deepseek-v4.1-flash","usage":{...},"latency_ms":1234,"session_id":"..."}
+# {"reply":"...","model":"deepseek-v4.1-flash-1017","usage":{...},"latency_ms":1234,"session_id":"..."}
 
 curl -fsS -X POST http://127.0.0.1:8080/api/tasks \
   -H 'Content-Type: application/json' -d '{"title":"核对三月运费差异"}'

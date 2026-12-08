@@ -69,9 +69,9 @@ session.create_task("核对三月运费差异")
 ```bash
 cd apps/server
 python -m pip install -e .          # 可选，装完可以直接 python -m followme_server
-export MAAS_BASE_URL=https://api.modelarts-maas.com/v1
+export MAAS_BASE_URL=https://api.modelarts-maas.com/openai/v1
 export MAAS_API_KEY=...             # 只放环境变量，不要写进任何文件
-export MAAS_MODEL=deepseek-v4.1-flash
+export MAAS_MODEL=deepseek-v4.1-flash-1017
 PYTHONPATH=src python -m followme_server
 curl -s http://127.0.0.1:8080/healthz
 ```
@@ -81,7 +81,7 @@ curl -s http://127.0.0.1:8080/healthz
 Windows PowerShell：
 
 ```powershell
-$env:PYTHONPATH="src"; $env:MAAS_BASE_URL="..."; $env:MAAS_API_KEY="..."; $env:MAAS_MODEL="deepseek-v4.1-flash"
+$env:PYTHONPATH="src"; $env:MAAS_BASE_URL="..."; $env:MAAS_API_KEY="..."; $env:MAAS_MODEL="deepseek-v4.1-flash-1017"
 python -m followme_server
 ```
 
