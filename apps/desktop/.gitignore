@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.followme-local/
+.env
+.env.*
+!.env.example
+evidence/
+dist/
+# Only the sealed, generated exercise; keep all other workbooks ignored.
+!outputs/followme-excel-demo-20261120/FollowMe-Demo.xlsx

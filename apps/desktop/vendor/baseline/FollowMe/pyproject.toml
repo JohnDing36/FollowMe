@@ -1,0 +1,15 @@
+[project]
+name = "followme-readonly-draft"
+version = "0.1.0"
+description = "Local review draft of a read-only Excel context collector"
+requires-python = ">=3.11"
+dependencies = ["pywin32==312; sys_platform == 'win32'", "pydantic>=2,<3"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+testpaths = ["tests"]
+
+# Run using run_followme.py; installation/build configuration is deferred.

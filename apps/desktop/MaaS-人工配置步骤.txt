@@ -1,0 +1,18 @@
+你现在只需要完成本机模型接入，不要把API Key发给助手。
+
+1. 在你自己的华为云账号手动完成MaaS服务声明/开通，创建API Key。
+2. 确认区域“西南·贵阳一”，从控制台复制base URL和model参数。
+   计划base URL：https://api.modelarts-maas.com/openai/v1
+   主模型候选：deepseek-v4.1-flash-1017（以你的控制台实际可用值为准）
+3. 双击同目录Configure-AI-Backend.cmd。
+   填入base URL、model、reasoning_effort（1017候选可用none）和Key。
+   Key不回显，只进入你用户目录 .followme/server.env 的本机开发后端配置。
+   脚本不会调用模型，也不会把Key传入产品GUI或提交Git。
+4. 完成后回到聊天，只说“配置好了”。不要粘贴Key或配置文件。
+
+后续先用合成练习表做一次真实调用，才判断是否正式接通。
+Start-AI-Task.cmd启用该配置；Start-Local-Task.cmd仍是无需模型的本地入口。
+本机配置是开发方案，未来正式服务器仍由服务端安全管理凭据。
+
+官方中文API文档：https://support.huaweicloud.com/model-call-maas/model-call-021.html
+本轮已核对它给出的OpenAI兼容路径与1017模型示例，但没有核对你的账户可用性或真实额度。
