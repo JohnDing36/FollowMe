@@ -42,7 +42,7 @@ FollowMe/
     │   └── tests/                  # 桌面端全量回归与架构边界测试（975 项）
     └── server/                     # FollowMe 云端服务：MaaS 代理 + 会话/任务持久化
         ├── src/followme_server/    # 标准库 HTTP 服务（api/config/maas/store/web），零第三方依赖
-        ├── tests/                  # 服务端回归测试（34 项，全部离线）
+        ├── tests/                  # 服务端回归测试（39 项，全部离线）
         ├── codearts/pipeline.yaml  # 码道流水线参考模板（构建 → 推 SWR → 主机部署）
         └── DEPLOY.md               # 华为云 Flexus 部署步骤、验证命令与证据清单
 ```
@@ -118,7 +118,7 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 最新基线（2026-12-08，v2 交付版）：
 - **桌面端测试**：`975 passed`（0 failed）
 - **核心库测试**：`404 passed, 2 subtests passed`（0 failed）
-- **服务端测试**：`34 passed`（0 failed，纯离线；`cd apps\server; python -m pytest -q`）
+- **服务端测试**：`39 passed`（0 failed，纯离线；`cd apps\server; python -m pytest -q`）
 - **隔离门禁**：`test_import_boundaries.py` 0 违规，`Start-FollowMe.cmd --check` 通过（`gui_core_loaded: false`, `separate_authority_check: true`）
 
 ---

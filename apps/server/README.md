@@ -22,8 +22,9 @@ apps/server/
 │   ├── maas.py       MaaS 兼容接口客户端：单次请求、不重试、不跟随重定向
 │   ├── store.py      SQLite 会话/消息/任务存储（换成托管 RDS 只改这一层）
 │   ├── server.py     标准库 HTTP 传输与进程入口
+│   ├── client.py     调用方一侧的连接对象（桌面端将来持有的那一端）
 │   └── web.py        单页控制台（无 CDN、无构建步骤）
-├── tests/            34 个用例，全部离线运行
+├── tests/            39 个用例，全部离线运行
 ├── codearts/pipeline.yaml  码道流水线参考模板
 ├── Dockerfile / docker-compose.yml / deploy.sh
 └── .env.example
@@ -45,6 +46,23 @@ apps/server/
 
 设置 `FOLLOWME_API_TOKEN` 后，所有写接口要求请求头 `X-FollowMe-Token` 与之一致；
 `/api/chat` 还受 `FOLLOWME_RATE_LIMIT`（默认 60 次/分钟/IP）保护。
+
+## 桌面端如何接入
+
+`followme_server.client.CloudSession` 是调用方一侧的全部知识：
+
+```python
+from followme_server.client import CloudSession
+
+session = CloudSession("https://your-host", token="...")
+session.health()                       # 部署后第一时间验证
+session.chat("这张月度销售表该怎么核对")   # → {"reply", "model", "usage", "session_id"}
+session.create_task("核对三月运费差异")
+```
+
+把它放在服务端目录而不是 `followme_ui` 里是刻意的：桌面端的架构门禁是
+「UI 包不出现网络调用」，云端连接以**本地端口**的形式注入，与其它适配器一致，
+所以接进来不需要给 UI 开任何网络例外。
 
 ## 本地运行
 

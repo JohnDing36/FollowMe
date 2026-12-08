@@ -80,6 +80,13 @@ curl -fsS -X POST http://127.0.0.1:8080/api/tasks \
 应当看到控制台页面：服务在线、模型就绪、可以直接对话、右侧能建任务。
 **这一屏就是"应用已在华为云上跑起来"最直观的证据。**
 
+也可以用调用方一侧的客户端再验一次（`client.py` 就是桌面端将来持有的那一端）：
+
+```powershell
+$env:PYTHONPATH="apps\server\src"
+python -c "from followme_server.client import CloudSession; s=CloudSession('http://<公网IP>:8080', token='<FOLLOWME_API_TOKEN>'); print(s.health()); print(s.chat('这张月度销售表该怎么核对'))"
+```
+
 ## 5. 用码道流水线串起来
 
 码道（CodeArts 代码智能体）当前只有**北京四**可以开通，云资源在**贵阳一**，
@@ -89,7 +96,7 @@ curl -fsS -X POST http://127.0.0.1:8080/api/tasks \
 控制台操作（照抄 `codearts/pipeline.yaml` 里的命令即可）：
 
 1. 码道 / CodeArts → 流水线 → 新建流水线，代码源选 GitHub 仓库 `JohnDing36/FollowMe`。
-2. 阶段一「代码检查」：shell 步骤跑 `python -m pytest apps/server -q`（34 个用例，约 2 秒）。
+2. 阶段一「代码检查」：shell 步骤跑 `python -m pytest apps/server -q`（39 个用例，约 1 秒）。
 3. 阶段二「构建与推送」：两条 shell 步骤，`docker build -f apps/server/Dockerfile -t followme-cloud:${IMAGE_TAG} .`
    与 `docker tag/push` 到 `swr.cn-southwest-2.myhuaweicloud.com/<组织>/followme-cloud`。
 4. 阶段三「部署」：把 `pipeline.yaml` 里的 `docker run` 那几条贴进主机部署步骤，
