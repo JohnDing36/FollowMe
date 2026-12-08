@@ -32,13 +32,19 @@ FollowMe/
 │   ├── architecture/               # 数据契约与核心模块接口文档
 │   ├── competition/                # 答辩演示指南、评委十问与 A/B 用户研究协议
 │   └── development/                # 阶段开发与历史验收记录
-└── apps/desktop/                   # FollowMe v2 桌面客户端主工程
-    ├── src/followme_ui/            # 纯 PySide6 界面层（严禁导入 COM/UIA/Win32/网络库）
-    ├── src/followme_local/         # 本地权限服务、隐私网关、分级路由、UIA/L2 感知与 WPS 适配
-    ├── src/followme_shared/        # UI 与本地权威共享的纯数据协议与地址校验
-    ├── tools/                      # local_authority_worker.py（独立特权进程）、压测/基准与快捷方式脚本
-    ├── assets/followme.ico         # Ribbon-F 多分辨率品牌图标
-    └── tests/                      # 桌面端全量回归与架构边界测试（975 项）
+└── apps/
+    ├── desktop/                    # FollowMe v2 桌面客户端主工程
+    │   ├── src/followme_ui/        # 纯 PySide6 界面层（严禁导入 COM/UIA/Win32/网络库）
+    │   ├── src/followme_local/     # 本地权限服务、隐私网关、分级路由、UIA/L2 感知与 WPS 适配
+    │   ├── src/followme_shared/    # UI 与本地权威共享的纯数据协议与地址校验
+    │   ├── tools/                  # local_authority_worker.py（独立特权进程）、压测/基准与快捷方式脚本
+    │   ├── assets/followme.ico     # Ribbon-F 多分辨率品牌图标
+    │   └── tests/                  # 桌面端全量回归与架构边界测试（975 项）
+    └── server/                     # FollowMe 云端服务：MaaS 代理 + 会话/任务持久化
+        ├── src/followme_server/    # 标准库 HTTP 服务（api/config/maas/store/web），零第三方依赖
+        ├── tests/                  # 服务端回归测试（34 项，全部离线）
+        ├── codearts/pipeline.yaml  # 码道流水线参考模板（构建 → 推 SWR → 主机部署）
+        └── DEPLOY.md               # 华为云 Flexus 部署步骤、验证命令与证据清单
 ```
 
 > **自动化隔离门禁**：`apps/desktop/tests/test_import_boundaries.py` 通过 AST 静态扫描与运行时审计钩子验证 `followme_ui` 零特权/网络导入、零动态代码执行，所有 COM/UIA/HTTP 均收敛在 `apps/desktop/tools/local_authority_worker.py` 单进程通过私有 JSON 管道通信。
@@ -112,6 +118,7 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 最新基线（2026-12-08，v2 交付版）：
 - **桌面端测试**：`975 passed`（0 failed）
 - **核心库测试**：`404 passed, 2 subtests passed`（0 failed）
+- **服务端测试**：`34 passed`（0 failed，纯离线；`cd apps\server; python -m pytest -q`）
 - **隔离门禁**：`test_import_boundaries.py` 0 违规，`Start-FollowMe.cmd --check` 通过（`gui_core_loaded: false`, `separate_authority_check: true`）
 
 ---
@@ -121,6 +128,8 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 | 文档 | 说明 |
 | :--- | :--- |
 | [apps/desktop/README.md](apps/desktop/README.md) | 桌面端模块说明、启动入口与开发测试指南 |
+| [apps/server/README.md](apps/server/README.md) | 云端服务接口、目录结构与本地运行/测试方式 |
+| [apps/server/DEPLOY.md](apps/server/DEPLOY.md) | 华为云 Flexus 部署步骤、码道流水线配置与材料证据清单 |
 | [apps/desktop/NEW-MACHINE.md](apps/desktop/NEW-MACHINE.md) | 新电脑独立环境安装与离线 wheelhouse 部署 |
 | [apps/desktop/MaaS-人工配置步骤.txt](apps/desktop/MaaS-人工配置步骤.txt) | 华为云 ModelArts MaaS 密钥本机配置步骤 |
 | [docs/competition/COMPETITION_DEFENSE_GUIDE.md](docs/competition/COMPETITION_DEFENSE_GUIDE.md) | 8 分钟答辩脚本、双模演示编排与评委十问手册 |

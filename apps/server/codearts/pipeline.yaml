@@ -1,0 +1,60 @@
+# 码道 CodeArts 流水线参考模板（构建并推送镜像 → 部署到 Flexus 实例）
+#
+# 说明：华为云 CodeArts 流水线的可执行配置以控制台向导为准；本文件提供等价的
+# 阶段/步骤结构与可直接复用的 shell 命令，便于在控制台里逐项照抄，也便于评审
+# 看到"流水线是怎么定义的"。控制台入口：码道 / CodeArts 流水线 → 新建流水线。
+#
+# 关键变量（在控制台的"参数设置"里填）：
+#   REGION            西南-贵阳一
+#   SWR_ORG           组织名，例如 followme
+#   IMAGE_NAME        followme-cloud
+#   IMAGE_TAG         1.0.0
+#   HOST_GROUP        已接入的主机集群（Flexus 实例 + 部署 agent）
+#
+meta:
+  name: followme-cloud-pipeline
+  description: 构建 FollowMe 云端服务镜像、推送 SWR、部署到 Flexus 实例
+
+stages:
+  - name: 代码检查
+    steps:
+      - type: shell
+        name: 服务端单元测试
+        commands:
+          - python -m pip install --quiet pytest
+          - python -m pytest apps/server -q
+
+  - name: 构建与推送
+    steps:
+      - type: shell
+        name: 构建镜像
+        commands:
+          - docker build -f apps/server/Dockerfile -t followme-cloud:${IMAGE_TAG} .
+
+      - type: shell
+        name: 推送至 SWR
+        commands:
+          - echo "${SWR_PASSWORD}" | docker login -u "${SWR_USERNAME}" --password-stdin swr.${REGION}.myhuaweicloud.com
+          - docker tag followme-cloud:${IMAGE_TAG} swr.${REGION}.myhuaweicloud.com/${SWR_ORG}/${IMAGE_NAME}:${IMAGE_TAG}
+          - docker push swr.${REGION}.myhuaweicloud.com/${SWR_ORG}/${IMAGE_NAME}:${IMAGE_TAG}
+
+  - name: 部署
+    steps:
+      - type: shell
+        name: 在主机上拉起容器
+        commands:
+          - echo "${SWR_PASSWORD}" | docker login -u "${SWR_USERNAME}" --password-stdin swr.${REGION}.myhuaweicloud.com
+          - docker pull swr.${REGION}.myhuaweicloud.com/${SWR_ORG}/${IMAGE_NAME}:${IMAGE_TAG}
+          - docker rm -f followme-cloud || true
+          - docker run -d --name followme-cloud --restart unless-stopped
+              -p 8080:8080
+              -e MAAS_BASE_URL="${MAAS_BASE_URL}"
+              -e MAAS_API_KEY="${MAAS_API_KEY}"
+              -e MAAS_MODEL="${MAAS_MODEL}"
+              -v followme-data:/data
+              swr.${REGION}.myhuaweicloud.com/${SWR_ORG}/${IMAGE_NAME}:${IMAGE_TAG}
+          - sleep 5
+          - curl -fsS http://127.0.0.1:8080/healthz
+
+# 凭据不要写进本文件：SWR_USERNAME / SWR_PASSWORD / MAAS_API_KEY 一律用流水线的
+# "私密参数"或在 SWR、MaaS 侧创建的凭据引用，仓库里只保留变量名。

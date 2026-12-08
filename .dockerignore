@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.followme-server
+**/.env
+docs/evidence
