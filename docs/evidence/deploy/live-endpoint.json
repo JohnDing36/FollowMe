@@ -1,0 +1,45 @@
+{
+  "captured_at": "2026-12-08T23:26:30+08:00",
+  "endpoint": "http://1.95.4.99:8080",
+  "instance": {
+    "name": "Ubuntu-cn-southwest-2-33S7",
+    "hostname": "hcss-ecs-d851",
+    "flavor": "Flexus L, 2 vCPU / 2 GiB / 40 GiB",
+    "image": "Ubuntu 24.04.4 LTS",
+    "region": "cn-southwest-2",
+    "public_ip": "1.95.4.99",
+    "runtime": "systemd unit followme.service -> python3 -m followme_server (stdlib only)",
+    "listen": "0.0.0.0:8080"
+  },
+  "healthz": {
+    "request": "GET /healthz",
+    "response": {
+      "status": "ok",
+      "service": "followme-cloud",
+      "version": "1.0.0",
+      "database": "ok",
+      "model": "ready",
+      "uptime_s": 12
+    }
+  },
+  "chat": {
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "body": { "message": "用一句话说明你自己是谁" }
+    },
+    "response": {
+      "reply": "我是 FollowMe 的云端助手，专门帮你解决 Excel/WPS 表格处理问题，能给出具体操作步骤和单元格地址。",
+      "model": "deepseek-v4.1-flash-1017",
+      "usage": { "prompt_tokens": 73, "completion_tokens": 30, "total_tokens": 103 },
+      "latency_ms": 1857,
+      "session_id": "36504598-c0a8-4a57-9662-cb6066961b2b",
+      "quota_remaining": 59
+    }
+  },
+  "notes": [
+    "MAAS_API_KEY 仅存于实例 /etc/followme/env（权限 600），未写入本文件。",
+    "云端服务与 MaaS 之间是一跳直连：服务端把请求转发到 https://api.modelarts-maas.com/openai/v1/chat/completions。",
+    "复现命令见同目录 README.md 的「复核方式」。"
+  ]
+}

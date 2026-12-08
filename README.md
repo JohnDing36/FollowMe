@@ -120,6 +120,7 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 - **核心库测试**：`404 passed, 2 subtests passed`（0 failed）
 - **服务端测试**：`39 passed`（0 failed，纯离线；`cd apps\server; python -m pytest -q`）
 - **隔离门禁**：`test_import_boundaries.py` 0 违规，`Start-FollowMe.cmd --check` 通过（`gui_core_loaded: false`, `separate_authority_check: true`）
+- **云端部署**：`apps/server` 已部署在华为云西南-贵阳一 Flexus L 实例上，公网 <http://1.95.4.99:8080/> 可访问，`/healthz` 返回 `model: ready`，`/api/chat` 实测走 `deepseek-v4.1-flash-1017`（证据见 [docs/evidence/deploy/](docs/evidence/deploy/README.md)）
 
 ---
 
@@ -137,6 +138,7 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 | [docs/architecture/DATA_CONTRACTS.md](docs/architecture/DATA_CONTRACTS.md) | 核心 UDC 安全与数据契约规范 |
 | [docs/SETUP.md](docs/SETUP.md) | 原核心只读采集器环境与历史操作说明 |
 | [docs/evidence/README.md](docs/evidence/README.md) | 开发与运行证据：码道会话记录、MaaS 实调日志与可复核脚本 |
+| [docs/evidence/deploy/README.md](docs/evidence/deploy/README.md) | 公网部署证据：实例信息、`/healthz` 与 `/api/chat` 原始响应、浏览器实测截图 |
 
 ---
 

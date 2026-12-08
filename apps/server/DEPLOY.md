@@ -145,3 +145,59 @@ python -c "from followme_server.client import CloudSession; s=CloudSession('http
   messages / create_task / list_tasks / complete_task / stats` 不变）。
 - 晋级后要求作品开源至社区（GitHub 仓库已经公开，本轮补充了云端服务与服务端测试）。
 - 代金券到位后可直接把实例换成 4C8G，无需改代码：镜像与配置完全一致。
+
+## 9. 实战记录：已在一台真实实例上跑通（2026-12-08）
+
+上面 §1–§2 写的是 Docker 路线；实际落地时我们用了**更轻的系统 Python 路线**（实例上不装 Docker、不 pip 任何包），
+因为 `apps/server` 是纯标准库实现，这样少一层依赖，演示当天更不容易出岔子。两种路线二选一，服务代码完全一致。
+
+| 项目 | 实际值 |
+| --- | --- |
+| 实例 | `Ubuntu-cn-southwest-2-33S7`（`hcss-ecs-d851`），Flexus L 2C2G / 40G，Ubuntu 24.04.4 LTS |
+| 地域 | 西南-贵阳一 `cn-southwest-2` |
+| 公网 | `http://1.95.4.99:8080` |
+| 托管 | `systemd` 单元 `followme.service`（`Restart=always`），`ExecStart=/usr/bin/python3 -m followme_server` |
+| 配置 | `/etc/followme/env`（`600`）放 `MAAS_BASE_URL` / `MAAS_API_KEY` / `MAAS_MODEL=deepseek-v4.1-flash-1017` / `FOLLOWME_PORT=8080` |
+| 代码位置 | `/opt/followme/apps/server/src`，`PYTHONPATH` 指向它，数据落 `/var/lib/followme/followme.db` |
+| 实测 | `/healthz` → `{"status":"ok","model":"ready"}`；`/api/chat` 一次真实对话 1857 ms、103 tokens；浏览器对话 5031 ms |
+
+从零复现（把 IP 与密钥换成自己的）：
+
+```bash
+# 1) 放行端口：安全组入方向加 TCP 8080（源 0.0.0.0/0 仅演示期）
+# 2) 落代码与配置
+sudo mkdir -p /opt/followme /etc/followme /var/lib/followme
+#   把仓库 apps/server/src 同步到 /opt/followme/apps/server/src
+sudo tee /etc/followme/env >/dev/null <<'EOF'
+MAAS_BASE_URL=https://api.modelarts-maas.com/openai/v1
+MAAS_API_KEY=填你自己的
+MAAS_MODEL=deepseek-v4.1-flash-1017
+FOLLOWME_HOST=0.0.0.0
+FOLLOWME_PORT=8080
+FOLLOWME_DB_PATH=/var/lib/followme/followme.db
+EOF
+sudo chmod 600 /etc/followme/env
+# 3) systemd 单元
+sudo tee /etc/systemd/system/followme.service >/dev/null <<'EOF'
+[Unit]
+Description=FollowMe cloud service
+After=network-online.target
+[Service]
+Type=simple
+EnvironmentFile=/etc/followme/env
+Environment=PYTHONPATH=/opt/followme/apps/server/src
+ExecStart=/usr/bin/python3 -m followme_server
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload && sudo systemctl enable --now followme
+# 4) 验证
+curl -s http://127.0.0.1:8080/healthz
+curl -s -X POST http://127.0.0.1:8080/api/chat -H 'Content-Type: application/json' -d '{"message":"你好"}'
+```
+
+截图与 JSON 响应留在 `docs/evidence/deploy/`（`web-console.png`、`web-chat.png`、`live-endpoint.json`）。
+
+> 演示期的安全组把 22 也从 `0.0.0.0/0` 放开了，答辩结束后建议把 22 的来源收敛到自己的出口 IP，只保留 8080 对公网。
