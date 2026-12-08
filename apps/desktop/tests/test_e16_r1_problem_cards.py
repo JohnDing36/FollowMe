@@ -2,7 +2,7 @@
 
 All cases use offline fixtures only (synthetic cells + an injected sender).
 No provider HTTP, no real Excel, no MaaS. The loop tests exercise the real
-production path OpenAICompatibleModel._generate -> LocalTaskService.analyze;
+production path ChatCompletionsModel._generate -> LocalTaskService.analyze;
 they do NOT monkeypatch model.analyze to return a dict.
 """
 import json

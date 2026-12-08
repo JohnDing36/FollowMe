@@ -1,6 +1,6 @@
 {
   "generated_at": "2026-12-08T13:08:19+0800",
-  "config_path": "C:\\Users\\炵\\.followme\\server.env",
+  "config_path": "C:\\Users\\<user>\\.followme\\server.env",
   "endpoint": "https://api.modelarts-maas.com/openai/v1",
   "model": "deepseek-v4.1-flash-1017",
   "calls": [

@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QLineEdit, QPushButton, QTextEdit
 
-from followme_local.model_client import OpenAICompatibleModel
+from followme_local.model_client import ChatCompletionsModel
 from followme_local.model_port import ModelSettings
 from followme_local.service import LocalTaskService
 from followme_shared.order_reconciliation import BINDING_KEYS
@@ -66,7 +66,7 @@ def test_review_button_sends_authority_recalculation_and_keeps_current_evidence(
         old = next(cell for cell in data["observations"] if cell["address"] == "I5")
         return completion(valid_advice(old["evidence_id"], "I5"))
 
-    model = OpenAICompatibleModel(ModelSettings.from_mapping({
+    model = ChatCompletionsModel(ModelSettings.from_mapping({
         "MAAS_BASE_URL": "https://example.invalid/v1", "MAAS_API_KEY": "fake", "MAAS_MODEL": "offline",
     }), sender=send)
     reader = ReconciliationCells()

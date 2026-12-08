@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "vendor/baseline/FollowMe/src"), str(ROOT / "tools")]
 
-from followme_local.model_client import OpenAICompatibleModel, load_backend_model  # noqa: E402
+from followme_local.model_client import ChatCompletionsModel, load_backend_model  # noqa: E402
 from followme_local.model_port import ModelSettings, ModelUnavailable, LocalRejection  # noqa: E402
 from followme_local.service import LocalTaskService  # noqa: E402
 from safe_diagnostic import safe_diagnostic  # noqa: E402
@@ -116,7 +116,7 @@ def run(budget_path, evidence_path=None, config_path=None, workbook=None, sheet=
     from local_excel_connector import LocalExcelConnector
 
     model = load_backend_model(cfg)
-    assert type(model) is OpenAICompatibleModel and type(model._settings) is ModelSettings
+    assert type(model) is ChatCompletionsModel and type(model._settings) is ModelSettings
     app = book = None
     pid = None
     gate = None

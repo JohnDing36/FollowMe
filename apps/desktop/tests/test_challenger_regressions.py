@@ -18,7 +18,7 @@ import local_authority_worker  # noqa: E402
 from local_excel_connector import LocalExcelConnector  # noqa: E402
 from followme_local import document_studio, universal_guide  # noqa: E402
 from followme_local.habit_memory import HabitMemoryStore  # noqa: E402
-from followme_local.model_client import OpenAICompatibleModel  # noqa: E402
+from followme_local.model_client import ChatCompletionsModel  # noqa: E402
 from followme_local.model_port import DisconnectedModel, LocalRejection, ModelSettings, ModelUnavailable  # noqa: E402
 from followme_local.privacy_gateway import LocalPrivacyGateway  # noqa: E402
 from followme_local.service import LocalTaskService  # noqa: E402
@@ -167,7 +167,7 @@ def test_vision_l2_consent_and_failing_http_never_fabricates_coords():
         "MAAS_MODEL": "strong-m",
         "MAAS_API_KEY": "test-key-not-real",
     })
-    live_proxy = ProtectedModelProxy(OpenAICompatibleModel(settings, sender=failing_sender))
+    live_proxy = ProtectedModelProxy(ChatCompletionsModel(settings, sender=failing_sender))
     fake_capturer = lambda _hwnd: {
         "hwnd": 123,
         "title": "测试",

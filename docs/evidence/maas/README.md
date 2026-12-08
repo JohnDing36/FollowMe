@@ -1,4 +1,4 @@
-# 华为云 MaaS 真实调用证据
+﻿# 华为云 MaaS 真实调用证据
 
 交付版本的模型通道走的是华为云 MaaS 的 OpenAI 兼容接口，不是任何境外接口。
 
@@ -33,12 +33,12 @@
 python docs/evidence/maas/run_live_evidence.py
 ```
 
-脚本用产品自己的 `followme_local.model_client`（`load_backend_model` → `OpenAICompatibleModel`），只在传输层 `_post` 上套一层记录器，不改请求内容。注意 `analyze` 的 `authorized_snapshot_json` 要传**逐格的 JSON 字符串序列**（tuple/list），传单个数组字符串会 0 ms 失败。
+脚本用产品自己的 `followme_local.model_client`（`load_backend_model` → `ChatCompletionsModel`），只在传输层 `_post` 上套一层记录器，不改请求内容。注意 `analyze` 的 `authorized_snapshot_json` 要传**逐格的 JSON 字符串序列**（tuple/list），传单个数组字符串会 0 ms 失败。
 
 ## 材料
 
 - `maas-live-call.json` — 完整元数据：endpoint、model、每次调用的耗时/usage/finish_reason、响应内容头 600 字符（**不含 Authorization**）
 - `run_live_evidence.py` — 采集脚本（可复跑）
-- `screenshots/maas-apikeys.png` — MaaS 控制台总览
+- `screenshots/maas-console-home.png` — MaaS 控制台总览
 - `screenshots/maas3-models.png` / `maas4-model.png` — 模型广场与模型详情
 - `screenshots/maas-api-call.png` — API 调用说明页，服务名与计费单价

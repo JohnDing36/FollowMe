@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 
 from followme_local.document_studio import ask_document, review_document
-from followme_local.model_client import OpenAICompatibleModel, VisionModelResponse
+from followme_local.model_client import ChatCompletionsModel, VisionModelResponse
 from followme_local.model_port import LocalRejection, ModelSettings, ModelUnavailable
 from followme_local.privacy_gateway import LocalPrivacyGateway
 from followme_local.telemetry import TelemetryCollector
@@ -111,7 +111,7 @@ def test_openai_compatible_model_override_usage_and_vision_locate():
             "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": json.dumps(reply)}}],
         }).encode("utf-8")
 
-    model = OpenAICompatibleModel(_settings(), sender=sender)
+    model = ChatCompletionsModel(_settings(), sender=sender)
     res = model.understand(goal="快速整理", model_override="qwen2.5-7b-fast")
     assert res["understood"] is True
     assert captured[0]["model"] == "qwen2.5-7b-fast"
@@ -162,7 +162,7 @@ def test_protected_model_proxy_masks_routes_validates_before_restore_and_records
             "usage": {"prompt_tokens": 180, "completion_tokens": 60, "total_tokens": 240},
         }).encode("utf-8")
 
-    inner = OpenAICompatibleModel(_settings(), sender=sender)
+    inner = ChatCompletionsModel(_settings(), sender=sender)
     telemetry = TelemetryCollector()
     proxy = ProtectedModelProxy(inner, privacy_gateway=LocalPrivacyGateway(), router=TieredMaaSRouter("auto"), telemetry=telemetry)
 
@@ -226,7 +226,7 @@ def test_validate_then_restore_blocks_invalid_schema_before_restoration():
             "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": json.dumps(bad_reply)}}]
         }).encode("utf-8")
 
-    proxy = ProtectedModelProxy(OpenAICompatibleModel(_settings(), sender=bad_sender))
+    proxy = ProtectedModelProxy(ChatCompletionsModel(_settings(), sender=bad_sender))
     snaps = (json.dumps({"evidence_id": str(uuid4()), "address": "A1", "cell_type": "text", "value": "姓名：王五", "formula": None, "is_error": False}),)
     with pytest.raises(ModelUnavailable):
         proxy.analyze(task_instruction="测试", authorized_snapshot_json=snaps)
@@ -253,7 +253,7 @@ def test_edge_only_mode_blocks_cloud_calls_with_zero_network():
 
     telemetry = TelemetryCollector()
     proxy = ProtectedModelProxy(
-        OpenAICompatibleModel(_settings(), sender=sender),
+        ChatCompletionsModel(_settings(), sender=sender),
         router=TieredMaaSRouter("edge_only"),
         telemetry=telemetry,
     )
@@ -416,7 +416,7 @@ def test_unlabeled_question_and_goal_mask_observed_table_names_and_restore():
             "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": json.dumps(reply, ensure_ascii=False)}}],
         }).encode("utf-8")
 
-    proxy = ProtectedModelProxy(OpenAICompatibleModel(_settings(), sender=sender))
+    proxy = ProtectedModelProxy(ChatCompletionsModel(_settings(), sender=sender))
     snaps = (
         json.dumps({"evidence_id": str(uuid4()), "address": "A1", "cell_type": "text", "value": "姓名", "formula": None, "is_error": False}),
         json.dumps({"evidence_id": str(uuid4()), "address": "B1", "cell_type": "text", "value": "销售额", "formula": None, "is_error": False}),

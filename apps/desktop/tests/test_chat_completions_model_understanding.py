@@ -1,4 +1,4 @@
-"""OpenAICompatibleModel understanding: full production parse chain, offline.
+"""ChatCompletionsModel understanding: full production parse chain, offline.
 
 Transport cases inject raw OpenAI-compatible bytes or a transport error and
 exercise envelope, finish reason, JSON and schema validation. The service also
@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 import pytest
 
 from followme_local.model_client import (
-    UNDERSTAND_SYSTEM, OpenAICompatibleModel, TaskUnderstanding,
+    UNDERSTAND_SYSTEM, ChatCompletionsModel, TaskUnderstanding,
 )
 from followme_local.model_port import LocalRejection, ModelSettings, ModelUnavailable
 from followme_local.service import LocalTaskService
@@ -49,7 +49,7 @@ def reply(content, **choice_changes):
 
 
 def model_with(sender, **settings):
-    return OpenAICompatibleModel(make_settings(**settings), sender=sender)
+    return ChatCompletionsModel(make_settings(**settings), sender=sender)
 
 
 def recorder(result):
@@ -68,8 +68,8 @@ def failure(callable_):
     return info.value
 
 
-class OpenAICompatibleModelTest:
-    """Tests for OpenAICompatibleModel.understand."""
+class ChatCompletionsModelTest:
+    """Tests for ChatCompletionsModel.understand."""
 
     def test_shared_request_shape_includes_reasoning_effort(self):
         calls, send = recorder(reply(json.dumps(valid_understanding(), ensure_ascii=False)))

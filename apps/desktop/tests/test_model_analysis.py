@@ -3,7 +3,7 @@ from urllib.error import HTTPError
 from uuid import uuid4
 import pytest
 
-from followme_local.model_client import OpenAICompatibleModel,load_backend_model
+from followme_local.model_client import ChatCompletionsModel,load_backend_model
 from followme_local.model_port import ModelSettings,ModelUnavailable
 from followme_local.service import LocalTaskService
 from test_local_authority import FakeCells,fields
@@ -37,7 +37,7 @@ class ModelFixture:
         self.hook=None
         settings=ModelSettings.from_mapping(dict(MAAS_BASE_URL="https://example.invalid/openai/v1",
             MAAS_MODEL="offline-test-model",MAAS_API_KEY="not-a-real-test-key"))
-        self.model=OpenAICompatibleModel(settings,sender=self.send)
+        self.model=ChatCompletionsModel(settings,sender=self.send)
     def send(self,url,body,headers,timeout):
         payload=json.loads(body)
         data=json.loads(payload["messages"][1]["content"])
@@ -139,7 +139,7 @@ def test_invalid_model_responses_fail_closed(case):
     if case=="duplicate": raw=b'{"choices":[],"choices":[]}'
     if case=="nan": raw=b'{"choices":NaN}'
     settings=ModelSettings.from_mapping(dict(MAAS_BASE_URL="https://example.invalid/v1",MAAS_MODEL="test",MAAS_API_KEY="not-a-real-test-key"))
-    model=OpenAICompatibleModel(settings,sender=lambda *args:raw)
+    model=ChatCompletionsModel(settings,sender=lambda *args:raw)
     with pytest.raises(ModelUnavailable):
         model.analyze(task_instruction="test",authorized_snapshot_json=(json.dumps(dict(evidence_id=source,address="B5")),))
     assert not model.status()["verified_call"]
@@ -152,7 +152,7 @@ def test_provider_errors_are_redacted_and_not_retried(code):
     def sender(*args):
         calls.append(True)
         raise HTTPError(args[0],code,"not-a-real-test-key provider echo",{},None)
-    model=OpenAICompatibleModel(settings,sender=sender)
+    model=ChatCompletionsModel(settings,sender=sender)
     with pytest.raises(ModelUnavailable) as error:
         model.analyze(task_instruction="test",authorized_snapshot_json=(json.dumps(dict(evidence_id=str(uuid4()),address="B5")),))
     assert len(calls)==1 and "not-a-real-test-key" not in str(error.value)

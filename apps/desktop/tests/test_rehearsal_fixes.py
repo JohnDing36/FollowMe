@@ -8,7 +8,7 @@ from uuid import uuid4
 
 from PySide6.QtCore import QRect
 
-from followme_local.model_client import OpenAICompatibleModel
+from followme_local.model_client import ChatCompletionsModel
 from followme_local.model_port import ModelSettings
 from followme_local.privacy_gateway import LocalPrivacyGateway
 from followme_local.service import LocalTaskService
@@ -76,7 +76,7 @@ def test_single_model_per_tier_reasoning_effort_and_max_tokens():
             "MAAS_REASONING_EFFORT_STRONG": "default",
         }
     )
-    inner = OpenAICompatibleModel(settings, sender=fake_sender)
+    inner = ChatCompletionsModel(settings, sender=fake_sender)
     proxy = ProtectedModelProxy(inner, router=TieredMaaSRouter("auto"))
 
     simple_snap = (

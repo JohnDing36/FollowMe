@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from urllib.error import URLError
 
-from followme_local.model_client import OpenAICompatibleModel
+from followme_local.model_client import ChatCompletionsModel
 from followme_local.model_port import ModelSettings, ModelUnavailable
 from followme_local.service import LocalTaskService
 from test_local_authority import FakeCells, fields
@@ -34,7 +34,7 @@ def _envelope(content, finish_reason="stop"):
 
 
 def _call(sender, observations=None):
-    model = OpenAICompatibleModel(SETTINGS, sender=sender)
+    model = ChatCompletionsModel(SETTINGS, sender=sender)
     return model.analyze(task_instruction="目标：核对合计\n要求：B5计入三项\n预期结果：300",
                          authorized_snapshot_json=observations or (_observation(),))
 
@@ -102,7 +102,7 @@ def test_order_refund_reply_survives_omitted_clarification_fields(tmp_path):
             ]
         return _envelope(json.dumps(reply))
 
-    model = OpenAICompatibleModel(SETTINGS, sender=sender)
+    model = ChatCompletionsModel(SETTINGS, sender=sender)
     service = LocalTaskService(FakeCells(), model=model)
     try:
         pending = service.propose(**fields(tmp_path, goal="对账订单与退款流水", area="B5:I23", result="I5"))

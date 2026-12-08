@@ -1,44 +1,44 @@
 # 码道会话转录（FollowMe 统一数据协议 v0.1，2026-11-13 19:17–19:26）
 
-> 由 Web 版码道工作台页面原文导出，GBK 转 UTF-8；账号为团队自有账号。
+> 由 Web 版码道工作台页面原文导出；账号为团队自有账号，机主路径已替换为 `<user>`。
 
 ```text
-鐮侀亾CodeArts
+码道CodeArts
 Beta
-鏂板缓浠诲姟
-宸ヤ綔鍙?
-绗笁鏂瑰簲鐢ㄦ巿鏉?
-浠诲姟锛?1锛?
-FollowMe 缁熶竴鏁版嵁鍗忚 v0.1
-鍒氬垰
-娲诲姩绂忓埄
-瀹氭椂浠诲姟
-鎵╁睍
-婊℃剰搴﹁瘎浠?
+新建任务
+工作台
+第三方应用授权
+任务（1）
+FollowMe 统一数据协议 v0.1
+刚刚
+活动福利
+定时任务
+扩展
+满意度评价
 hid_9ssj6qbf6i4xzkj
-浣撻獙鐗?
-FollowMe 缁熶竴鏁版嵁鍗忚 v0.1
-浣犲ソ锛岃甯垜瀹屾垚涓?涓彲鐩存帴澶嶇敤鐨勫皬浠诲姟銆?
-鑳屾櫙锛欶ollowMe 椤圭洰绗竴闃舵宸插畬鎴? Excel Adapter v0.1锛堟妸 Excel 宸ヤ綔绨胯В鏋愭垚鑻ュ共浜岀淮琛級锛屼笅涓?闃舵瑕佽璁℃闈㈢涓庝簯绔悗绔箣闂寸殑銆岀粺涓?鏁版嵁鍗忚 v0.1銆嶃??
-璇蜂竴娆℃?х粰鍑哄畬鏁淬?佸彲鐩存帴杩愯鐨勬垚鏋滐紝涓嶈鐪佺暐浠ｇ爜锛?
-1) JSON Schema 鏂囦欢锛坉raft 2020-12锛夛細dataset 瀵硅薄鍖呭惈 schema_version銆乨ataset_id銆乶ame銆乻ource锛坅pp銆乫ile_name銆乻heet_count銆乮mported_at锛夈?乼ables 鏁扮粍锛堟瘡椤瑰惈 name銆乧olumns 鏁扮粍锛堟瘡椤瑰惈 name銆乼ype銆乶ullable銆乨escription锛夈?乺ows 鏁扮粍銆乺ow_count锛夛紱type 鍙栧?奸檺瀹? string/number/integer/boolean/date/any锛涙墍鏈夋椂闂翠负 ISO8601 UTC 瀛楃涓层??
-2) Python 妯″潡 followme/protocol.py锛氬嚱鏁? validate_dataset(dataset: dict) -> list[str]锛屽彧鐢ㄦ爣鍑嗗簱锛岃繑鍥為敊璇俊鎭垪琛紙鍚堟硶鏃惰繑鍥炵┖鍒楄〃锛夈??
-3) 绀轰緥 examples/valid.json銆乪xamples/invalid.json锛屼互鍙? pytest 娴嬭瘯 tests/test_protocol.py锛堣嚦灏? 3 涓敤渚嬶細鍚堟硶鏁版嵁銆佺己蹇呴渶瀛楁銆佺被鍨嬮敊璇級銆?
-4) 鏈?鍚庡垪鍑烘枃浠剁洰褰曠粨鏋勶紝骞剁粰 3 琛屼娇鐢ㄨ鏄庛??
-璇风洿鎺ヨ緭鍑烘柟妗堝拰鍏ㄩ儴浠ｇ爜銆?
-鐮侀亾CodeArts
-宸插畬鎴? 1m60s
-鏂规瑕佺偣
+体验版
+FollowMe 统一数据协议 v0.1
+你好，请帮我完成一个可直接复用的小任务。
+背景：FollowMe 项目第一阶段已完成 Excel Adapter v0.1（把 Excel 工作簿解析成若干二维表），下一阶段要设计桌面端与云端后端之间的「统一数据协议 v0.1」。
+请一次性给出完整、可直接运行的成果，不要省略代码：
+1) JSON Schema 文件（draft 2020-12）：dataset 对象包含 schema_version、dataset_id、name、source（app、file_name、sheet_count、imported_at）、tables 数组（每项含 name、columns 数组（每项含 name、type、nullable、description）、rows 数组、row_count）；type 取值限定 string/number/integer/boolean/date/any；所有时间为 ISO8601 UTC 字符串。
+2) Python 模块 followme/protocol.py：函数 validate_dataset(dataset: dict) -> list[str]，只用标准库，返回错误信息列表（合法时返回空列表）。
+3) 示例 examples/valid.json、examples/invalid.json，以及 pytest 测试 tests/test_protocol.py（至少 3 个用例：合法数据、缺必需字段、类型错误）。
+4) 最后列出文件目录结构，并给 3 行使用说明。
+请直接输出方案和全部代码。
+码道CodeArts
+已完成 1m60s
+方案要点
 
-鍗忚杈圭晫锛歷0.1 鏄?滃鍏ュ悗鏁版嵁闆嗏?濈殑蹇収锛岄《灞傚瓧娈靛浐瀹氾紱v0.1 闃舵涓ユ牸鎷掔粷鏈煡瀛楁锛坅dditionalProperties: false锛夛紝渚夸簬鍚庣画鐗堟湰鏄惧紡婕旇繘銆?
+协议边界：v0.1 是“导入后数据集”的快照，顶层字段固定；v0.1 阶段严格拒绝未知字段（additionalProperties: false），便于后续版本显式演进。
 
-Schema 涓? Python 鍒嗗伐锛欽SON Schema 璐熻矗缁撴瀯銆佹灇涓俱?佹牸寮忋?佸繀濉」锛況ow_count == len(rows)銆佽瀹界瓑浜庡垪鏁般?佹寜鍒楁牎楠屽崟鍏冩牸绫诲瀷杩欎簺鏃犳硶鐢ㄦ爣鍑? JSON Schema 琛ㄨ揪锛岀敱 validate_dataset 鍋氭繁搴︽牎楠屻??
+Schema 与 Python 分工：JSON Schema 负责结构、枚举、格式、必填项；row_count == len(rows)、行宽等于列数、按列校验单元格类型这些无法用标准 JSON Schema 表达，由 validate_dataset 做深度校验。
 
-鏃堕棿锛歴ource.imported_at 蹇呴』鏄甫 Z 鎴? +00:00 鐨? ISO 8601 UTC 瀛楃涓诧紱date 鍒楁帴鍙? YYYY-MM-DD 鎴? UTC 鏃ユ湡鏃堕棿銆?
+时间：source.imported_at 必须是带 Z 或 +00:00 的 ISO 8601 UTC 字符串；date 列接受 YYYY-MM-DD 或 UTC 日期时间。
 
-绫诲瀷缁嗚妭锛歩nteger 鎺掗櫎 bool锛沶umber 鎺掗櫎 bool 鍜? NaN/Infinity锛沘ny 璺宠繃绫诲瀷鏍￠獙锛沶ullable=false 鐨勫垪鍑虹幇 null 鎶ラ敊锛涢噸澶嶅垪鍚嶆姤閿欍??
+类型细节：integer 排除 bool；number 排除 bool 和 NaN/Infinity；any 跳过类型校验；nullable=false 的列出现 null 报错；重复列名报错。
 
-閿欒瀹氫綅锛氶敊璇俊鎭甫瀹屾暣璺緞锛屽 dataset.tables[0].rows[0][1]: expected number for column 'amount', got string锛屽彲鐩存帴鏄犲皠鍒? Excel Adapter 鐨勫崟鍏冩牸銆?
+错误定位：错误信息带完整路径，如 dataset.tables[0].rows[0][1]: expected number for column 'amount', got string，可直接映射到 Excel Adapter 的单元格。
 
 1. schema/dataset.schema.json
 json
@@ -503,7 +503,7 @@ json
 {
   "schema_version": "0.1",
   "dataset_id": "ds_20261113_sales",
-  "name": "2026 Q4 閿?鍞彴璐?",
+  "name": "2026 Q4 销售台账",
   "source": {
     "app": "followme-excel-adapter",
     "file_name": "sales_2026Q4.xlsx",
@@ -518,37 +518,37 @@ json
           "name": "order_id",
           "type": "string",
           "nullable": false,
-          "description": "璁㈠崟缂栧彿"
+          "description": "订单编号"
         },
         {
           "name": "amount",
           "type": "number",
           "nullable": false,
-          "description": "鍚◣閲戦"
+          "description": "含税金额"
         },
         {
           "name": "quantity",
           "type": "integer",
           "nullable": false,
-          "description": "鍟嗗搧鏁伴噺"
+          "description": "商品数量"
         },
         {
           "name": "paid",
           "type": "boolean",
           "nullable": false,
-          "description": "鏄惁宸蹭粯娆?"
+          "description": "是否已付款"
         },
         {
           "name": "order_date",
           "type": "date",
           "nullable": true,
-          "description": "涓嬪崟鏃ユ湡"
+          "description": "下单日期"
         },
         {
           "name": "remark",
           "type": "any",
           "nullable": true,
-          "description": "鑷敱澶囨敞"
+          "description": "自由备注"
         }
       ],
       "rows": [
@@ -564,13 +564,13 @@ json
           "name": "month",
           "type": "string",
           "nullable": false,
-          "description": "鏈堜唤"
+          "description": "月份"
         },
         {
           "name": "total",
           "type": "number",
           "nullable": false,
-          "description": "鏈堝害鎬婚"
+          "description": "月度总额"
         }
       ],
       "rows": [
@@ -599,19 +599,19 @@ json
           "name": "order_id",
           "type": "text",
           "nullable": false,
-          "description": "璁㈠崟缂栧彿"
+          "description": "订单编号"
         },
         {
           "name": "amount",
           "type": "number",
           "nullable": false,
-          "description": "鍚◣閲戦"
+          "description": "含税金额"
         },
         {
           "name": "paid",
           "type": "boolean",
           "nullable": false,
-          "description": "鏄惁宸蹭粯娆?"
+          "description": "是否已付款"
         }
       ],
       "rows": [
@@ -752,9 +752,9 @@ def test_utc_timestamps_are_accepted(value: str) -> None:
 
     assert validate_dataset(dataset) == []
 
-6. 杈呭姪鏂囦欢
+6. 辅助文件
 
-followme/__init__.py锛?
+followme/__init__.py：
 
 python
 from .protocol import validate_dataset
@@ -763,7 +763,7 @@ __all__ = ["validate_dataset"]
 __version__ = "0.1.0"
 
 
-conftest.py锛堣 pytest 鐩存帴鎵惧埌 followme 鍖咃紝鏃犻渶瀹夎锛夛細
+conftest.py（让 pytest 直接找到 followme 包，无需安装）：
 
 python
 import sys
@@ -774,7 +774,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 
-pyproject.toml锛?
+pyproject.toml：
 
 toml
 [build-system]
@@ -793,47 +793,47 @@ packages = ["followme"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-鐩綍缁撴瀯
+目录结构
 text
 workspace/
-鈹溾攢鈹? conftest.py
-鈹溾攢鈹? pyproject.toml
-鈹溾攢鈹? schema/
-鈹?   鈹斺攢鈹? dataset.schema.json
-鈹溾攢鈹? followme/
-鈹?   鈹溾攢鈹? __init__.py
-鈹?   鈹斺攢鈹? protocol.py
-鈹溾攢鈹? examples/
-鈹?   鈹溾攢鈹? valid.json
-鈹?   鈹斺攢鈹? invalid.json
-鈹斺攢鈹? tests/
-    鈹斺攢鈹? test_protocol.py
+├── conftest.py
+├── pyproject.toml
+├── schema/
+│   └── dataset.schema.json
+├── followme/
+│   ├── __init__.py
+│   └── protocol.py
+├── examples/
+│   ├── valid.json
+│   └── invalid.json
+└── tests/
+    └── test_protocol.py
 
-楠岃瘉缁撴灉
+验证结果
 
-python3 -m pytest -q锛?14 passed
+python3 -m pytest -q：14 passed
 
-examples/valid.json锛歷alidate_dataset 杩斿洖 []锛沯sonschema Draft 2020-12 鏍￠獙 0 閿欒
+examples/valid.json：validate_dataset 返回 []；jsonschema Draft 2020-12 校验 0 错误
 
-examples/invalid.json锛歷alidate_dataset 杩斿洖 10 鏉￠敊璇紱Schema 灞傚彟鎶? 7 鏉＄粨鏋勯敊璇紙涓ゅ眰浜掕ˉ锛?
+examples/invalid.json：validate_dataset 返回 10 条错误；Schema 层另报 7 条结构错误（两层互补）
 
-Schema 宸查?氳繃 Draft202012Validator.check_schema() 鑷
+Schema 已通过 Draft202012Validator.check_schema() 自检
 
-3 琛屼娇鐢ㄨ鏄?
+3 行使用说明
 bash
 cd /workspace && python3 -m pytest -q
 python3 -c "import json; from followme.protocol import validate_dataset; print(validate_dataset(json.load(open('examples/valid.json'))))"
 
 
-鍦? Excel Adapter 浜у嚭 dataset 瀛楀吀鍚庤皟鐢? validate_dataset(dataset)锛岃繑鍥炵┖鍒楄〃鎵嶄笂浼犱簯绔紝鍚﹀垯鎸夐敊璇矾寰勫洖濉埌瀵瑰簲 sheet/鍗曞厓鏍笺??
+在 Excel Adapter 产出 dataset 字典后调用 validate_dataset(dataset)，返回空列表才上传云端，否则按错误路径回填到对应 sheet/单元格。
 
-浠诲姟浜х墿
-16 涓骇鐗╋紙JSON銆丳Y銆乀OML銆丳YC銆丮D銆丟ITIGNORE銆乀AG銆丗ILE锛?
-浠诲姟瀹屾垚
-鍏辨秷鑰楃Н鍒?: 7.34
+任务产物
+16 个产物（JSON、PY、TOML、PYC、MD、GITIGNORE、TAG、FILE）
+任务完成
+共消耗积分: 7.34
 1m60s
-鍗?
+华
 DeepSeek-V4.1-Flash-1017
-杩炴帴鍒癆tomGit
-鍐呭鐢盇I鐢熸垚
+连接到AtomGit
+内容由AI生成
 ```

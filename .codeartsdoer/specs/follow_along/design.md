@@ -1005,7 +1005,7 @@ TaskMap --> IssueRecord : tracks
 
 ## 2.9 外部受限与未验证边界
 
-1. **视觉/图像模型能力未核实**：当前 `OpenAICompatibleModel` 只发送文本 `messages`（`model_client.py:365-370`），请求体无 `image_url`/base64 结构；`ModelSettings` 也无视觉参数。设计不假设文本模型支持图像，不私自换模型。结构化 Excel/UI 信息优先；若后续需要画面理解，必须先核实 MaaS 接口与模型能力，再单独立项。
+1. **视觉/图像模型能力未核实**：当前 `ChatCompletionsModel` 只发送文本 `messages`（`model_client.py:365-370`），请求体无 `image_url`/base64 结构；`ModelSettings` 也无视觉参数。设计不假设文本模型支持图像，不私自换模型。结构化 Excel/UI 信息优先；若后续需要画面理解，必须先核实 MaaS 接口与模型能力，再单独立项。
 2. **功能区/菜单/对话框定位**：现有 `locate_cell` 只用 COM 几何 + `RangeFromPoint`。**本轮实现运行时探测**（UIAutomation COM + Ribbon/CommandBars + 窗口树），首批覆盖建表/数字格式/筛选等可验证目标；真实覆盖率取决于 Excel 版本、语言、前台窗口状态，未在本机真实 Excel 验证前如实标注。探测不可靠时**运行时**返回 `locatable=false` + 具体原因并给文字替代，**不得设计上永久排除，也不得画猜测框**。
 3. **Excel 事件驱动**：现有 worker 是请求-响应管道，无 COM 事件推送；设计用“有界轮询 + 去抖”实现持续观察，事件订阅留待后续。轮询期间“离开授权环境”依赖前台 HWND/活动簿检查，存在窗口切换瞬间的竞态，未做真实长时验证。
 4. **画面通道**：首版无屏幕采集，状态固定 `UNSUPPORTED`；不得以接口状态冒充画面观察。

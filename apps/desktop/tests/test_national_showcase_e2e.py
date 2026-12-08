@@ -30,7 +30,7 @@ if str(ROOT / "vendor/baseline/FollowMe/src") not in sys.path:
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 
-from followme_local.model_client import OpenAICompatibleModel
+from followme_local.model_client import ChatCompletionsModel
 from followme_local.model_port import LocalRejection, ModelSettings
 from followme_local.service import LocalTaskService
 from followme_local.vision_perception import VisionPerceptionService
@@ -174,7 +174,7 @@ def _fake_vision_service() -> VisionPerceptionService:
 
 
 def _make_base_model(captured_wire: list[dict]):
-    """Configured OpenAICompatibleModel with an offline wire-recording sender."""
+    """Configured ChatCompletionsModel with an offline wire-recording sender."""
     settings = ModelSettings.from_mapping({
         "MAAS_BASE_URL": "https://example.invalid/v1",
         "MAAS_API_KEY": "test-only-dummy-key",
@@ -221,7 +221,7 @@ def _make_base_model(captured_wire: list[dict]):
             "usage": {"prompt_tokens": 120, "completion_tokens": 40, "total_tokens": 160},
         }).encode("utf-8")
 
-    return OpenAICompatibleModel(settings, sender=sender)
+    return ChatCompletionsModel(settings, sender=sender)
 
 
 def _run_json_pipe(service: LocalTaskService, requests: list[tuple[str, str, dict]]) -> dict[str, dict]:
@@ -350,7 +350,7 @@ def test_p0_privacy_tiered_routing_and_telemetry_e2e_via_json_pipe(tmp_path):
     assert res2["r_edge_chat"]["request_sent"] is False
     assert len(captured_wire) == 0
 
-    # Phase 3: simulate_offline -> edge_only -> auto restores base OpenAICompatibleModel & masks wire
+    # Phase 3: simulate_offline -> edge_only -> auto restores base ChatCompletionsModel & masks wire
     res3 = _run_json_pipe(
         LocalTaskService(
             SyntheticSpreadsheetReader(workbook),

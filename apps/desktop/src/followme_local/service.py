@@ -19,7 +19,7 @@ from followme_shared.order_reconciliation import BINDING_KEYS, OPTION_KEYS, reco
 
 from .scope import Draft
 from .model_port import DisconnectedModel, LocalRejection, ModelUnavailable
-from .model_client import Advice, OpenAICompatibleModel, TaskAnswer, TaskUnderstanding
+from .model_client import Advice, ChatCompletionsModel, TaskAnswer, TaskUnderstanding
 from .privacy_gateway import LocalPrivacyGateway
 from .tiered_router import ProtectedModelProxy, SimulatedMaaSModel, TieredMaaSRouter
 from .telemetry import TelemetryCollector
@@ -138,7 +138,7 @@ class LocalTaskService:
         if isinstance(base_model, DisconnectedModel) or getattr(base_model, "_skip_privacy_gateway", False) is True:
             return base_model
         if (
-            isinstance(base_model, (OpenAICompatibleModel, SimulatedMaaSModel))
+            isinstance(base_model, (ChatCompletionsModel, SimulatedMaaSModel))
             or callable(getattr(base_model, "_send", None))
             or hasattr(base_model, "_model")
             or getattr(base_model, "_use_privacy_gateway", False) is True

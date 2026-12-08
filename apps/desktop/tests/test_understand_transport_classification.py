@@ -12,7 +12,7 @@ import pytest
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "tools")]
 
-from followme_local.model_client import OpenAICompatibleModel
+from followme_local.model_client import ChatCompletionsModel
 from followme_local.model_port import ModelSettings, ModelUnavailable
 from followme_ui.error_cards import describe, stage_label
 
@@ -46,7 +46,7 @@ def test_real_post_with_blocked_sockets_reports_invalid_port(monkeypatch):
 
     # Fictional config, non-numeric port: the connection target is rejected
     # before any socket work. No injected sender: this is the real `_post`.
-    model = OpenAICompatibleModel(settings(MAAS_BASE_URL="https://example.invalid:abc/v1"))
+    model = ChatCompletionsModel(settings(MAAS_BASE_URL="https://example.invalid:abc/v1"))
     error = failure(model, goal="检查销售表合计", workbook_context="工作表：销售汇总（合成）")
 
     assert error.code == "MODEL_REQUEST_INVALID"
@@ -58,7 +58,7 @@ def test_opaque_sender_exception_is_unknown_not_not_sent():
     def sender(url, body, headers, timeout):
         raise RuntimeError("sentinel-opaque")
 
-    error = failure(OpenAICompatibleModel(settings(), sender=sender), goal="检查销售表合计")
+    error = failure(ChatCompletionsModel(settings(), sender=sender), goal="检查销售表合计")
 
     assert error.code == "MODEL_TRANSPORT"
     assert error.request_sent == "UNKNOWN"
@@ -70,7 +70,7 @@ def test_os_error_is_unknown():
     def sender(url, body, headers, timeout):
         raise OSError("sentinel-os")
 
-    error = failure(OpenAICompatibleModel(settings(), sender=sender), goal="检查销售表合计")
+    error = failure(ChatCompletionsModel(settings(), sender=sender), goal="检查销售表合计")
 
     assert error.code == "MODEL_TRANSPORT"
     assert error.request_sent == "UNKNOWN"
@@ -83,7 +83,7 @@ def test_http_error_means_a_response_was_received():
     def sender(url, body, headers, timeout):
         raise HTTPError(url, 503, "sentinel-status", None, None)
 
-    error = failure(OpenAICompatibleModel(settings(), sender=sender), goal="检查销售表合计")
+    error = failure(ChatCompletionsModel(settings(), sender=sender), goal="检查销售表合计")
 
     assert error.code == "MODEL_HTTP_ERROR"
     assert error.request_sent is True
@@ -97,7 +97,7 @@ def test_unencodable_request_is_not_sent_and_sender_is_never_called():
         calls.append(1)
         raise AssertionError("sender must not run for a local serialization failure")
 
-    error = failure(OpenAICompatibleModel(settings(), sender=sender),
+    error = failure(ChatCompletionsModel(settings(), sender=sender),
                     goal="x\ud800", workbook_context="")
 
     assert calls == []

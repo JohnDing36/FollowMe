@@ -6,7 +6,7 @@ import pytest
 from PySide6.QtCore import QPoint, QRect
 from PySide6.QtTest import QTest
 
-from followme_local.model_client import OpenAICompatibleModel
+from followme_local.model_client import ChatCompletionsModel
 from followme_local.model_port import ModelSettings, ModelUnavailable
 from test_model_analysis import completion, service_with_model, valid_advice
 from test_task_interaction_gui import app, create, finish
@@ -27,7 +27,7 @@ def test_model_rejects_step_that_cites_the_referenced_cell_but_edits_another():
     b4, b5 = str(uuid4()), str(uuid4())
     advice = valid_advice(b4, "B5")
     advice["steps"][0]["text"] = "在B5把求和范围改为=SUM(B2:B4)"
-    model = OpenAICompatibleModel(settings(), sender=lambda *args: completion(advice))
+    model = ChatCompletionsModel(settings(), sender=lambda *args: completion(advice))
     with pytest.raises(ModelUnavailable):
         model.analyze(task_instruction="合计应包含B4",
                       authorized_snapshot_json=observations((b4, "B4"), (b5, "B5")))
@@ -36,7 +36,7 @@ def test_model_rejects_step_that_cites_the_referenced_cell_but_edits_another():
 
 def test_model_accepts_matching_step_and_rejects_invalid_addresses():
     b5 = str(uuid4())
-    model = OpenAICompatibleModel(settings(), sender=lambda *args: completion(valid_advice(b5, "B5")))
+    model = ChatCompletionsModel(settings(), sender=lambda *args: completion(valid_advice(b5, "B5")))
     result = model.analyze(task_instruction="检查B5", authorized_snapshot_json=observations((b5, "B5")))
     assert result["steps"][0]["target_address"] == "B5"
 
@@ -44,13 +44,13 @@ def test_model_accepts_matching_step_and_rejects_invalid_addresses():
     for address in ("b5", "$B$5", "XFE1", "B0", "B1048577"):
         bad = valid_advice(b5, address)
         with pytest.raises(ModelUnavailable):
-            OpenAICompatibleModel(settings(), sender=lambda *args, payload=bad: completion(payload)).analyze(
+            ChatCompletionsModel(settings(), sender=lambda *args, payload=bad: completion(payload)).analyze(
                 task_instruction="test", authorized_snapshot_json=observations((b5, "B5")))
 
     # Omitted address is allowed: the authority derives it from the evidence id.
     missing = valid_advice(b5, "B5")
     del missing["steps"][0]["target_address"]
-    result = OpenAICompatibleModel(settings(), sender=lambda *args: completion(missing)).analyze(
+    result = ChatCompletionsModel(settings(), sender=lambda *args: completion(missing)).analyze(
         task_instruction="test", authorized_snapshot_json=observations((b5, "B5")))
     assert "target_address" not in result["steps"][0]
 
@@ -59,7 +59,7 @@ def test_model_accepts_matching_step_and_rejects_invalid_addresses():
         bad = valid_advice(b5, "B5")
         bad["steps"][0]["target_address"] = empty
         with pytest.raises(ModelUnavailable):
-            OpenAICompatibleModel(settings(), sender=lambda *args, payload=bad: completion(payload)).analyze(
+            ChatCompletionsModel(settings(), sender=lambda *args, payload=bad: completion(payload)).analyze(
                 task_instruction="test", authorized_snapshot_json=observations((b5, "B5")))
 
 

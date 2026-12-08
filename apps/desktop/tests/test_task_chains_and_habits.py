@@ -9,7 +9,7 @@ from uuid import uuid4
 import pytest
 
 from followme_local.habit_memory import DEFAULT_PREVENTION_TIPS, HabitMemoryStore, MAX_HABIT_ENTRIES
-from followme_local.model_client import OpenAICompatibleModel
+from followme_local.model_client import ChatCompletionsModel
 from followme_local.model_port import DisconnectedModel, LocalRejection, ModelSettings, ModelUnavailable
 from followme_local.service import LocalTaskService
 from followme_local.task_chains import TaskChainManager, map_window_to_app_category
@@ -229,7 +229,7 @@ def test_service_routing_mode_preserves_base_model_and_simulation_source(tmp_pat
     with pytest.raises(ModelUnavailable):
         svc_disc.analyze()
 
-    # 2. With OpenAICompatibleModel: edge_only blocks cloud without network, auto restores base model
+    # 2. With ChatCompletionsModel: edge_only blocks cloud without network, auto restores base model
     sent_calls = []
 
     def sender(url, body, headers, timeout):
@@ -249,7 +249,7 @@ def test_service_routing_mode_preserves_base_model_and_simulation_source(tmp_pat
             "choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": json.dumps(reply)}}],
         }).encode("utf-8")
 
-    live_like = OpenAICompatibleModel(
+    live_like = ChatCompletionsModel(
         ModelSettings.from_mapping({
             "MAAS_BASE_URL": "https://example.invalid/v1",
             "MAAS_API_KEY": "fake-key",

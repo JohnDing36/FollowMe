@@ -546,7 +546,7 @@ VISION_LOCATE_SYSTEM = """你是桌面视觉定位助手。用户已明确单次
 若图像中无法确认目标位置，输出 found=false、bbox_norm=[0,0,0,0]、confidence=0.0，并在 reason 说明原因。"""
 
 
-class OpenAICompatibleModel:
+class ChatCompletionsModel:
     def __init__(self,settings,*,sender=None):
         self._settings=settings
         self._sender=sender or _post
@@ -927,7 +927,7 @@ def load_backend_model(config_path=None):
             key,value=line.split("=",1)
             if key in values or not key.startswith("MAAS_"): raise ValueError()
             values[key]=value.strip()
-        return OpenAICompatibleModel(ModelSettings.from_mapping(values))
+        return ChatCompletionsModel(ModelSettings.from_mapping(values))
     except Exception:
         raise ModelUnavailable("后端模型配置不可用；密钥不会显示在界面，请在本机重新配置",
                                request_sent=False, code="MODEL_NOT_CONFIGURED") from None

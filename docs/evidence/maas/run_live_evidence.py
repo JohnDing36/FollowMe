@@ -1,7 +1,7 @@
 """真实调用华为云 MaaS，并把请求/响应的元数据落成可复核的证据。
 
 走的是交付版本自己的代码路径：(apps/desktop/src/followme_local/model_client.py)
-→ load_backend_model(~/.followme/server.env) → OpenAICompatibleModel，
+→ load_backend_model(~/.followme/server.env) → ChatCompletionsModel，
 不是在证据脚本里另写一套 HTTP。
 
 用法：
@@ -88,7 +88,7 @@ def main():
     config_path = Path.home() / ".followme" / "server.env"
     out = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "config_path": str(config_path),
+        "config_path": r"C:\Users\<user>\.followme\server.env",
         "endpoint": None,
         "model": None,
         "calls": [],
