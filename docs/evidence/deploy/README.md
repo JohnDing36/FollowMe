@@ -34,9 +34,9 @@ curl -s -X POST http://1.95.4.99:8080/api/chat \
 
 | 文件 | 内容 |
 | --- | --- |
-| `web-console.png` | 浏览器打开公网地址的首屏，右上角「服务在线 · 模型就绪」 |
-| `web-chat.png` | 在该页真实提问「帮我把 A1:A10 的数字求和，放在 A11」，页脚显示 `模型: deepseek-v4.1-flash-1017 耗时: 5031 ms` |
-| `live-endpoint.json` | `/healthz` 与 `/api/chat` 的原始响应（已剔除密钥） |
+| `web-console.png` | 浏览器打开 `http://1.95.4.99/` 的新版控制台首屏（Ribbon-F 品牌视觉、右上角「服务在线 · 模型就绪」、四项能力条与一键演示场景） |
+| `web-chat.png` | 在该页点击「隐私脱敏 + SUM 漏算纠错」实测华为云 `deepseek-v4.1-flash-1017`，展示出域脱敏拦截 3 处敏感信息（`[PRIVACY:NAME_1]`/`[PRIVACY:PHONE_1]`/`[PRIVACY:AMT_1]`）及 Markdown 排版与本地无损还原效果 |
+| `live-endpoint.json` | `/healthz`、`/api/overview` 与两轮 `/api/chat`（含隐私脱敏、多轮上下文及零明文落库核验）实测响应摘要（已剔除密钥） |
 
 ## 口径与安全说明
 

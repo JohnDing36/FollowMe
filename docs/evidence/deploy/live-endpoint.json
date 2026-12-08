@@ -1,6 +1,7 @@
 {
-  "captured_at": "2026-12-08T23:26:30+08:00",
-  "endpoint": "http://1.95.4.99:8080",
+  "captured_at": "2026-12-09T00:51:00+08:00",
+  "endpoint_primary": "http://1.95.4.99",
+  "endpoint_backup": "http://1.95.4.99:8080",
   "instance": {
     "name": "Ubuntu-cn-southwest-2-33S7",
     "hostname": "hcss-ecs-d851",
@@ -9,37 +10,86 @@
     "region": "cn-southwest-2",
     "public_ip": "1.95.4.99",
     "runtime": "systemd unit followme.service -> python3 -m followme_server (stdlib only)",
-    "listen": "0.0.0.0:8080"
+    "listen": "0.0.0.0:8080 (with 80->8080 iptables redirect via followme-port80.service)"
   },
   "healthz": {
-    "request": "GET /healthz",
+    "request": "GET /healthz (verified on both :80 and :8080)",
     "response": {
       "status": "ok",
       "service": "followme-cloud",
       "version": "1.0.0",
       "database": "ok",
       "model": "ready",
-      "uptime_s": 12
+      "uptime_s": 31
     }
   },
-  "chat": {
+  "overview": {
+    "request": "GET /api/overview",
+    "response": {
+      "version": "1.0.0",
+      "model": "deepseek-v4.1-flash-1017",
+      "model_ready": true,
+      "endpoint_host": "api.modelarts-maas.com",
+      "auth_required": false,
+      "rate_limit_per_minute": 60,
+      "reasoning_effort": "none",
+      "privacy_gateway": true
+    }
+  },
+  "chat_turn1_privacy_proof": {
     "request": {
       "method": "POST",
       "path": "/api/chat",
-      "body": { "message": "用一句话说明你自己是谁" }
+      "body": {
+        "message": "帮我检查销售表：联系人张三 13800138000，B5 总额 ¥9,800，公式 =SUM(B2:B3) 漏算了 B4，应该怎么改？"
+      }
     },
-    "response": {
-      "reply": "我是 FollowMe 的云端助手，专门帮你解决 Excel/WPS 表格处理问题，能给出具体操作步骤和单元格地址。",
+    "response_summary": {
+      "status": 200,
       "model": "deepseek-v4.1-flash-1017",
-      "usage": { "prompt_tokens": 73, "completion_tokens": 30, "total_tokens": 103 },
-      "latency_ms": 1857,
-      "session_id": "36504598-c0a8-4a57-9662-cb6066961b2b",
-      "quota_remaining": 59
+      "usage": {
+        "prompt_tokens": 182,
+        "completion_tokens": 519,
+        "total_tokens": 701
+      },
+      "latency_ms": 11603,
+      "session_id": "cf51c45a-df48-482e-b570-d3e032accd68",
+      "quota_remaining": 59,
+      "privacy": {
+        "enabled": true,
+        "masked_count": 3,
+        "categories": ["手机号", "金额", "姓名"],
+        "masked_preview": "帮我检查销售表：联系人[PRIVACY:NAME_1] [PRIVACY:PHONE_1]，B5 总额 [PRIVACY:AMT_1]，公式 =SUM(B2:B3) 漏算了 B4，应该怎么改？",
+        "restored_count": 3
+      }
+    }
+  },
+  "chat_turn2_multiturn_proof": {
+    "request": {
+      "method": "POST",
+      "path": "/api/chat",
+      "body": {
+        "session_id": "cf51c45a-df48-482e-b570-d3e032accd68",
+        "message": "如果 B4 是文本格式怎么快速转成数值？"
+      }
+    },
+    "response_summary": {
+      "status": 200,
+      "model": "deepseek-v4.1-flash-1017",
+      "usage": {
+        "prompt_tokens": 717,
+        "completion_tokens": 522,
+        "total_tokens": 1239
+      },
+      "latency_ms": 7982,
+      "session_id": "cf51c45a-df48-482e-b570-d3e032accd68",
+      "persisted_messages_count": 4,
+      "raw_pii_in_sqlite": 0
     }
   },
   "notes": [
     "MAAS_API_KEY 仅存于实例 /etc/followme/env（权限 600），未写入本文件。",
-    "云端服务与 MaaS 之间是一跳直连：服务端把请求转发到 https://api.modelarts-maas.com/openai/v1/chat/completions。",
+    "所有测试样例均使用合成虚拟数据（张三 / 13800138000 / ¥9,800），经隐私脱敏网关替换为 [PRIVACY:*] 后发往 https://api.modelarts-maas.com/openai/v1/chat/completions，SQLite 仅存脱敏文本。",
     "复现命令见同目录 README.md 的「复核方式」。"
   ]
 }
