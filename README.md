@@ -127,6 +127,7 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 | [docs/competition/AB_USER_STUDY_PROTOCOL.md](docs/competition/AB_USER_STUDY_PROTOCOL.md) | 受控 A/B 用户实证研究方案与记录表 |
 | [docs/architecture/DATA_CONTRACTS.md](docs/architecture/DATA_CONTRACTS.md) | 核心 UDC 安全与数据契约规范 |
 | [docs/SETUP.md](docs/SETUP.md) | 原核心只读采集器环境与历史操作说明 |
+| [docs/evidence/README.md](docs/evidence/README.md) | 开发与运行证据：码道会话记录、MaaS 实调日志与可复核脚本 |
 
 ---
 
