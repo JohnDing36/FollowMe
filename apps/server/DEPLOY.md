@@ -143,7 +143,7 @@ python -c "from followme_server.client import CloudSession; s=CloudSession('http
 - **不建议为初赛买托管 RDS/Redis**：演示库与本机同容器即可，生产切换只需替换
   `apps/server/src/followme_server/store.py` 这一层（接口 `ensure_session / append_message /
   messages / create_task / list_tasks / complete_task / stats` 不变）。
-- 晋级后按赛题要求将作品开源至社区（当前仓库为私有，已补齐云端服务、脱敏网关与服务端测试）。
+- 仓库已开源（https://github.com/JohnDing36/FollowMe），完整包含云端服务、可逆隐私脱敏网关、三组可复核证据与 1,439 项自动化测试。
 - 代金券到位后可直接把实例换成 4C8G，无需改代码：镜像与配置完全一致。
 
 ## 9. 实战记录：已在一台真实实例上跑通（2026-12-08）
