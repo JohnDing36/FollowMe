@@ -1,0 +1,155 @@
+﻿# CodeArts Doer Task 2 Verification Log
+# Account: hid_9ssj6qbf6i4xzkj | Session: 4bdf66b0-3ea0-442f-be09-56b15b3dfc57
+# Mode: 智速模式 + 华为云插件 | Credits: 8.69 / 50 (daily check-in free credits) | Zero paid resources created
+# CodeArts Doer Linux Sandbox Result (see screenshots/task2_complete.png):
+#   bash -n infra/huaweicloud/provision_rds_redis.sh -> OK
+#   bash -n infra/huaweicloud/deploy_followme.sh -> OK
+#   python3 -m pytest tests/test_cloud_infra.py -v -> 23 passed, 1 warning in 0.21s
+
+=== Local Independent Verification (Windows Git Bash + WSL Linux ext4) ===
+bash -n provision_rds_redis.sh: exit=0
+bash -n deploy_followme.sh: exit=0
+
+--- Local Windows pytest (22/23 passed; NTFS chmod 600 verified in WSL Linux below) ---
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- <USER_HOME>\AppData\Local\Programs\Python\Python311\python.exe
+cachedir: C:\Windows\Temp\fm_t2_pytest_cache
+rootdir: D:\ds\delivery\FollowMe
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 23 items
+
+tests\test_cloud_infra.py::test_skill_files_exist PASSED                 [  4%]
+tests\test_cloud_infra.py::test_skill_frontmatter[huawei-cloud-rds-redis] PASSED [  8%]
+tests\test_cloud_infra.py::test_skill_frontmatter[followme-cloud-deploy] PASSED [ 13%]
+tests\test_cloud_infra.py::test_skill_required_sections[huawei-cloud-rds-redis] PASSED [ 17%]
+tests\test_cloud_infra.py::test_skill_required_sections[followme-cloud-deploy] PASSED [ 21%]
+tests\test_cloud_infra.py::test_terraform_resources_present PASSED       [ 26%]
+tests\test_cloud_infra.py::test_terraform_no_hardcoded_secret PASSED     [ 30%]
+tests\test_cloud_infra.py::test_shell_scripts_syntax[provision_rds_redis.sh] PASSED [ 34%]
+tests\test_cloud_infra.py::test_shell_scripts_syntax[deploy_followme.sh] PASSED [ 39%]
+tests\test_cloud_infra.py::test_shell_scripts_no_hardcoded_secret PASSED [ 43%]
+tests\test_cloud_infra.py::test_provision_dry_run PASSED                 [ 47%]
+tests\test_cloud_infra.py::test_provision_rejects_bad_args PASSED        [ 52%]
+tests\test_cloud_infra.py::test_deploy_rejects_insecure_env PASSED       [ 56%]
+tests\test_cloud_infra.py::test_deploy_dry_run_ok FAILED                 [ 60%]
+tests\test_cloud_infra.py::test_store_crud PASSED                        [ 65%]
+tests\test_cloud_infra.py::test_store_cache_hit_and_fallback PASSED      [ 69%]
+tests\test_cloud_infra.py::test_privacy_block_pii[PHONE] PASSED          [ 73%]
+tests\test_cloud_infra.py::test_privacy_block_pii[ID_CARD] PASSED        [ 78%]
+tests\test_cloud_infra.py::test_privacy_block_pii[EMAIL] PASSED          [ 82%]
+tests\test_cloud_infra.py::test_privacy_block_pii[BANK_CARD] PASSED      [ 86%]
+tests\test_cloud_infra.py::test_privacy_block_nested_and_mixed PASSED    [ 91%]
+tests\test_cloud_infra.py::test_privacy_placeholder_allowed PASSED       [ 95%]
+tests\test_cloud_infra.py::test_privacy_guard_detect_directly PASSED     [100%]
+
+================================== FAILURES ===================================
+___________________________ test_deploy_dry_run_ok ____________________________
+
+tmp_path = WindowsPath('C:/Users/炵/AppData/Local/Temp/pytest-of-炵/pytest-132/test_deploy_dry_run_ok0')
+
+    def test_deploy_dry_run_ok(tmp_path):
+        """env 权限 600 时 --dry-run 应成功，并输出两类 systemd 单元与探活步骤。"""
+        env_file = tmp_path / "env"
+        env_file.write_text("FOO=bar\n", encoding="utf-8")
+        env_file.chmod(0o600)
+        result = subprocess.run(
+            ["bash", str(DEPLOY_SH), "--dry-run", "--env-file", str(env_file)],
+            capture_output=True,
+            text=True,
+        )
+>       assert result.returncode == 0, f"dry-run 应成功:\n{result.stderr}"
+E       AssertionError: dry-run 应成功:
+E         [deploy][ERROR] 环境变量文件 <USER_HOME>\AppData\Local\Temp\pytest-of-炵\pytest-132\test_deploy_dry_run_ok0\env 权限为 644，必须为 600，已中止部署
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['bash', 'D:\\ds\\delivery\\FollowMe\\docs\\evidence\\codearts\\task2_cloud_skills\\infra\\huaweicloud\\deploy_followme.sh', '--dry-run', '--env-file', 'C:\\Users\\炵\\AppData\\Local\\Temp\\pytest-of-炵\\pytest-132\\test_deploy_dry_run_ok0\\env'], returncode=2, stdout='[deploy] 部署目标: app_dir=/opt/followme env_file=C:\\Users\\炵\\AppData\\Local\\Temp\\pytest-of-炵\\pytest-132\\test_deploy_dry_run_ok0\\env user=followme api=8080 public=80\n[deploy] 模式: DRY-RUN (安全演练，不写系统文件、不启动服务)\n', stderr='[deploy][ERROR] 环境变量文件 C:\\Users\\炵\\AppData\\Local\\Temp\\pytest-of-炵\\pytest-132\\test_deploy_dry_run_ok0\\env 权限为 644，必须为 600，已中止部署\n').returncode
+
+tests\test_cloud_infra.py:206: AssertionError
+============================== warnings summary ===============================
+<USER_HOME>\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\pytest_plugin.py:14
+  <USER_HOME>\AppData\Local\Programs\Python\Python311\Lib\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests\test_cloud_infra.py::test_deploy_dry_run_ok - AssertionError: dr...
+=================== 1 failed, 22 passed, 1 warning in 0.68s ===================
+
+
+--- Local WSL Linux ext4 dry-run & chmod 600/644 verification ---
+�FO*g\��P0R WSL0NAT !j_
+N�v WSL 
+At line:47 char:11
++ $wslOut = wsl -e bash -lc "cd /mnt/d/ds/delivery/FollowMe/docs/eviden ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (wsl: �hKm0..._
+N�v WSL :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+N/ec localhost �Nt0
+
+[provision] 区域=cn-southwest-2 项目=followme VPC=10.0.32.0/20 子网=10.0.32.0/24 引擎=postgresql
+[provision] 模式: DRY-RUN (安全演练)
+[provision][WARN] DRY-RUN 模式：不会创建任何付费云资源
+[provision] [DRY-RUN] hcloud vpc create --cli-region=cn-southwest-2 --vpc.name=followme-vpc --vpc.cidr=10.0.32.0/20
+[provision] [DRY-RUN] hcloud vpc subnet create --cli-region=cn-southwest-2 --subnet.name=followme-subnet --subnet.cidr=10.0.32.0/24
+[provision] [DRY-RUN] hcloud security-group create --cli-region=cn-southwest-2 --security_group.name=followme-data-sg
+[provision] [DRY-RUN] hcloud security-group-rule create --cli-region=cn-southwest-2 --security_group_rule.direction=ingress --security_group_rule.protocol=tcp --security_group_rule.port_range_min=5432 --security_group_rule.port_range_max=5432 --security_group_rule.remote_group_id=followme-app-sg
+[provision] [DRY-RUN] hcloud security-group-rule create --cli-region=cn-southwest-2 --security_group_rule.direction=ingress --security_group_rule.protocol=tcp --security_group_rule.port_range_min=6379 --security_group_rule.port_range_max=6379 --security_group_rule.remote_group_id=followme-app-sg
+[provision] [DRY-RUN] hcloud rds create --cli-region=cn-southwest-2 --name=followme-rds --datastore.type=postgresql --flavor=rds.pg.n1.large.2 --password=***REDACTED***
+[provision] [DRY-RUN] hcloud dcs create --cli-region=cn-southwest-2 --name=followme-redis --engine=Redis --capacity=2 --password=***REDACTED***
+[provision] 完成：已输出开通计划 (未创建任何资源)
+[deploy] 部署目标: app_dir=/opt/followme env_file=/tmp/fm_env_644 user=followme api=8080 public=80
+[deploy] 模式: DRY-RUN (安全演练，不写系统文件、不启动服务)
+[deploy][ERROR] 环境变量文件 /tmp/fm_env_644 权限为 644，必须为 600，已中止部署
+exit_644=True
+[deploy] 部署目标: app_dir=/opt/followme env_file=/tmp/fm_env_600 user=followme api=8080 public=80
+[deploy] 模式: DRY-RUN (安全演练，不写系统文件、不启动服务)
+[deploy] env 权限校验通过 (600): /tmp/fm_env_600
+[deploy] [DRY-RUN] 将写入单元文件: /etc/systemd/system/followme.service
+    [Unit]
+    Description=FollowMe Control Plane API (port 8080)
+    After=network.target
+    
+    [Service]
+    Type=simple
+    User=followme
+    WorkingDirectory=/opt/followme
+    EnvironmentFile=/tmp/fm_env_600
+    ExecStart=/usr/bin/env python3 -m apps.server --port 8080
+    Restart=on-failure
+    NoNewPrivileges=true
+    ProtectSystem=strict
+    PrivateTmp=true
+    
+    [Install]
+    WantedBy=multi-user.target
+[deploy] [DRY-RUN] 将写入单元文件: /etc/systemd/system/followme-port80.service
+    [Unit]
+    Description=FollowMe Public Entry (port 80)
+    After=network.target followme.service
+    
+    [Service]
+    Type=simple
+    User=followme
+    WorkingDirectory=/opt/followme
+    EnvironmentFile=/tmp/fm_env_600
+    ExecStart=/usr/bin/env python3 -m apps.server --port 80
+    Restart=on-failure
+    NoNewPrivileges=true
+    ProtectSystem=strict
+    PrivateTmp=true
+    
+    [Install]
+    WantedBy=multi-user.target
+[deploy] [DRY-RUN] 将执行: systemctl daemon-reload && systemctl enable --now followme.service followme-port80.service
+[deploy] 健康检查: GET http://127.0.0.1:8080/healthz (期望 200 且 body 含 ok)
+[deploy] [DRY-RUN] 将请求 http://127.0.0.1:8080/healthz 并断言 HTTP 200 / body=ok
+[deploy] 脱敏拦截回归: 请求含 PII 的接口，断言响应不含明文手机号/身份证/邮箱/银行卡
+[deploy] [DRY-RUN] 将构造含 PII 请求并断言响应仅含 [PRIVACY:*] 占位符，无明文 PII
+[deploy] 部署流程结束：已输出部署计划 (未变更系统)
+

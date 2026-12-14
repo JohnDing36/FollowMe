@@ -1,0 +1,42 @@
+请结合华为云插件能力，为 FollowMe v2（Windows 全桌面只读 AI 办公伴侣，华为云西南-贵阳一 Flexus L + ModelArts MaaS 架构）完成「云服务快速开通与一键部署 Skills 工程包」开发与自动化测试验证。请在 /workspace 下创建完整工程并执行 pytest 全部通过，且不要真正创建任何付费云资源：
+
+1. 两个标准可复用 CodeArts Skill 规范文档（含触发条件、输入参数、安全约束与执行步骤）：
+   - .codeartsdoer/skills/huawei-cloud-rds-redis/SKILL.md：华为云 RDS（PostgreSQL/MySQL）与分布式缓存 DCS Redis 快速开通、VPC/安全组最小权限配置及 FollowMe 零明文落库约束技能；
+   - .codeartsdoer/skills/followme-cloud-deploy/SKILL.md：FollowMe 云端控制面（纯 Python 标准库 apps/server，端口 80/8080）在华为云 Flexus L/ECS 上的一键部署、systemd 托管、600 权限环境变量检查与 /healthz + 脱敏拦截回归验收技能。
+
+2. 华为云 RDS + DCS Redis 快速开通模板与持久层适配器：
+   - infra/huaweicloud/provision_rds_redis.tf（华为云 Terraform 资源定义：VPC、安全组最小放行、RDS 实例、DCS Redis 实例，所有凭据通过敏感变量注入，绝不硬编码密钥）；
+   - infra/huaweicloud/provision_rds_redis.sh（基于华为云 CLI hcloud 的快速开通脚本，支持 --dry-run 安全演练模式，含参数校验与安全组配置）；
+   - infra/huaweicloud/store_rds_redis_adapter.py（仅用 Python 标准库实现与 FollowMe store.py 兼容的 RDS/Redis 存储适配层与本地 Mock 后端，强制执行零明文隐私守卫：拒绝落库未脱敏手机号/身份证/邮箱/银行卡，仅允许 [PRIVACY:*] 占位符）。
+
+3. 华为云一键部署与公网验收脚本：
+   - infra/huaweicloud/deploy_followme.sh（幂等部署脚本：校验 /etc/followme/env 权限 600、生成 followme.service 与 followme-port80.service 配置、支持 --dry-run 校验及 /healthz + 脱敏接口探活）；
+   - tests/test_cloud_infra.py（至少 10 项 pytest 用例：校验两个 SKILL.md 结构完整性、Terraform/Shell 语法与无硬编码密钥检查、--dry-run 演练执行、RDS/Redis 适配器 CRUD + 零明文 PII 阻断拦截测试）。
+
+完成后请运行 bash -n 检查所有 Shell 脚本语法并运行 python3 -m pytest -v 验证全部用例通过，最后汇总产出文件清单与测试结果。
+码道CodeArts
+已完成 3m39s
+已完成 FollowMe v2「云服务快速开通与一键部署 Skills 工程包」开发与自动化测试验证，bash -n 与 pytest 全部通过，全程未创建任何付费云资源（演练 + 本地 Mock 后端）。
+产出文件清单
+文件	说明
+.codeartsdoer/skills/huawei-cloud-rds-redis/SKILL.md	华为云 RDS/DCS Redis 快速开通技能规范（触发条件 / 输入参数 / 安全约束 / 执行步骤）
+.codeartsdoer/skills/followme-cloud-deploy/SKILL.md	FollowMe 云端控制面一键部署技能规范（同上四要素）
+infra/huaweicloud/provision_rds_redis.tf	华为云 Terraform：VPC、子网、app/data 最小放行安全组（remote_group_id，无 0.0.0.0/0）、RDS(pg/mysql)、DCS Redis；凭据全部走 sensitive 变量注入
+infra/huaweicloud/provision_rds_redis.sh	基于 hcloud 的开通脚本，--dry-run 演练、参数校验、敏感凭据脱敏显示、非 dry-run 强制环境变量注入
+infra/huaweicloud/store_rds_redis_adapter.py	纯标准库存储适配层：FollowMeStore（写穿透 RDS + 读回填 Redis）、MemoryRdsBackend/MemoryRedisBackend Mock、PrivacyGuard 零明文守卫
+infra/huaweicloud/deploy_followme.sh	幂等部署：600 权限强校验、生成 followme.service+followme-port80.service、/healthz 与脱敏回归探活、--dry-run
+tests/test_cloud_infra.py	23 项 pytest 用例
+验证结果
+bash -n：provision_rds_redis.sh、deploy_followme.sh 均 OK。
+python3 -m pytest tests/test_cloud_infra.py -v：23 passed, 1 warning in 0.21s。
+测试覆盖要点（共 23 项，超 10 项要求）
+Skill 结构：两文件存在、frontmatter（name/description）、四大章节完整性。
+Terraform：VPC/安全组/RDS/DCS/敏感变量齐全、无 0.0.0.0/0、无硬编码密钥（正则拦截 password="字面量"）。
+Shell 语法与安全：bash -n 逐脚本；凭据来自环境变量、无明文赋值。
+Dry-run 演练：provision 演练退出 0 且明确"未创建"，非法 --rds-engine oracle 被拒；deploy 对 644 权限 env 拒绝部署（退出非 0）、600 权限演练成功并输出两类 unit + healthz + 脱敏步骤。
+适配器 CRUD + 缓存：put/get/update/list/delete 全链路；缓存命中与 RDS 直删后仍命中。
+零明文拦截：手机号 / 身份证 / 邮箱 / 银行卡 4 类明文均被 PrivacyViolation 阻断且不留持久化痕迹；嵌套字典深度扫描；[PRIVACY:*] 占位符放行；detect 精确分类无误报。
+安全约束落地：凭据仅经敏感变量/环境变量注入，仓库零明文；安全组最小放行；隐私守卫仅允许 [PRIVACY:*] 占位符；全部测试走 dry-run + 本地 Mock，未开通任何真实付费资源。
+任务产物13 个产物（MD、TF、SH、PY、GITIGNORE、TAG、PYC、FILE）
+
+共消耗积分: 8.693m39s
