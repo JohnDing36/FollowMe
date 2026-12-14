@@ -143,7 +143,8 @@ python -c "from followme_server.client import CloudSession; s=CloudSession('http
 - **不建议为初赛买托管 RDS/Redis**：演示库与本机同容器即可，生产切换只需替换
   `apps/server/src/followme_server/store.py` 这一层（接口 `ensure_session / append_message /
   messages / create_task / list_tasks / complete_task / stats` 不变）。
-- 仓库已开源（https://github.com/JohnDing36/FollowMe），完整包含云端服务、可逆隐私脱敏网关、三组可复核证据与 1,439 项自动化测试。
+- 仓库已开源（https://github.com/JohnDing36/FollowMe），完整包含云端服务、可逆隐私脱敏网关、三组可复核证据与 1,462 项自动化测试（演示视频录制时已完成 1,439 项自动化测试，后续新增 23 项华为云 Skills 专项测试，见 `docs/evidence/codearts/task2_cloud_skills/`）。
+- 说明：`apps/server/codearts/pipeline.yaml` 为三段式流水线参考模板，初赛实际公网部署采用 §9 的轻量系统 Python + `systemd` 路线，未在流水线控制台实际触发 Docker/SWR 构建；RDS 与 DCS Redis 开通脚本与存储适配器（`docs/evidence/codearts/task2_cloud_skills/`）目前仅完成 `--dry-run` 模拟演练与本地 Mock 校验，托管数据库接入列为后续计划。
 - 代金券到位后可直接把实例换成 4C8G，无需改代码：镜像与配置完全一致。
 
 ## 9. 实战记录：已在一台真实实例上跑通（2026-12-08）

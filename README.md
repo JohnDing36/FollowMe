@@ -31,7 +31,8 @@ FollowMe/
 ├── docs/
 │   ├── architecture/               # 数据契约与核心模块接口文档
 │   ├── competition/                # 答辩演示指南、评委十问与 A/B 用户研究协议
-│   └── development/                # 阶段开发与历史验收记录
+│   ├── development/                # 阶段开发与历史验收记录
+│   └── evidence/                   # 华为云码道（任务一/二）、MaaS 实调与 Flexus L 部署可复核证据
 └── apps/
     ├── desktop/                    # FollowMe v2 桌面客户端主工程
     │   ├── src/followme_ui/        # 纯 PySide6 界面层（严禁导入 COM/UIA/Win32/网络库）
@@ -115,12 +116,24 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 & ".\apps\desktop\.venv\Scripts\python.exe" -I -B ".\apps\desktop\tools\stress_test.py" --iterations 100
 ```
 
-最新基线（2026-12-08，v2 交付版）：
-- **桌面端测试**：`975 passed`（0 failed）
-- **核心库测试**：`404 passed, 2 subtests passed`（0 failed）
-- **服务端测试**：`46 passed`（0 failed，纯离线；`cd apps\server; python -m pytest -q`）
+最新测试基线（共 **1,462 项**自动化测试）：
+
+| 测试模块 | 数量 | 说明 / 复核路径 |
+| :--- | ---: | :--- |
+| 桌面端 | 975 | `apps/desktop/tests/`（`975 passed`，含 AST + 运行时审计隔离门禁 0 违规） |
+| 核心库 | 404 | `tests/`（`404 passed, 2 subtests passed`） |
+| 服务端 | 46 | `apps/server/tests/`（`46 passed`，纯离线） |
+| 码道任务一 | 14 | `docs/evidence/codearts/task1/`（`14 passed`，见 `pytest-task1.txt`） |
+| 码道任务二 | 23 | `docs/evidence/codearts/task2_cloud_skills/`（CodeArts Linux 沙箱与本机 WSL2 Linux 均 `23 passed`，见 `pytest-task2-wsl-linux.txt`；Windows NTFS 原始日志 `22 passed, 1 failed` 因不支持 POSIX `0o600` 权限位，已原样保留在 `pytest-task2.txt`） |
+| **合计** | **1,462** | 全量可独立复现 |
+
+> 演示视频录制时已完成 1,439 项自动化测试，后续新增 23 项华为云 Skills 专项测试，累计 1,462 项。
+
 - **隔离门禁**：`test_import_boundaries.py` 0 违规，`Start-FollowMe.cmd --check` 通过（`gui_core_loaded: false`, `separate_authority_check: true`）
-- **云端部署**：`apps/server` 已部署在华为云西南-贵阳一 Flexus L 实例上，公网主用 <http://1.95.4.99/>（备用 <http://1.95.4.99:8080/>）可访问，`/healthz` 返回 `model: ready`，`/api/chat` 实测走 `deepseek-v4.1-flash-1017`（证据见 [docs/evidence/deploy/](docs/evidence/deploy/README.md)）
+- **云端部署与阶段边界**：
+  - **已真实上线**：`apps/server` 已部署在华为云西南-贵阳一 Flexus L 实例（主用 <http://1.95.4.99/>，备用 <http://1.95.4.99:8080/>，按 `apps/server/DEPLOY.md` §9 系统 Python + `systemd` 路线运行），`/healthz` 返回 `model: ready`，`/api/chat` 实测调用华为云 ModelArts MaaS `deepseek-v4.1-flash-1017`（证据见 [docs/evidence/deploy/](docs/evidence/deploy/README.md)）。
+  - **已完成 Skills 开发与模拟演练**：码道任务二启用「华为云插件」生成两份工作区 `SKILL.md`、RDS/DCS Redis Terraform 与 `hcloud --dry-run` 脚本、Flexus 幂等部署脚本与存储适配器，已完成 23 项 Linux 自动化测试与模拟演练（见 [docs/evidence/codearts/](docs/evidence/codearts/README.md)）；`apps/server/codearts/pipeline.yaml` 为三段式流水线参考模板，初赛未触发 Docker/SWR 实际构建。
+  - **后续计划**：初赛线上采用脱敏 SQLite（零明文 PII），托管 RDS 与 DCS Redis 接入列为后续阶段计划。
 
 ---
 
@@ -137,7 +150,8 @@ powershell -ExecutionPolicy Bypass -File .\apps\desktop\tools\create_desktop_sho
 | [docs/competition/AB_USER_STUDY_PROTOCOL.md](docs/competition/AB_USER_STUDY_PROTOCOL.md) | 受控 A/B 用户实证研究方案与记录表 |
 | [docs/architecture/DATA_CONTRACTS.md](docs/architecture/DATA_CONTRACTS.md) | 核心 UDC 安全与数据契约规范 |
 | [docs/SETUP.md](docs/SETUP.md) | 原核心只读采集器环境与历史操作说明 |
-| [docs/evidence/README.md](docs/evidence/README.md) | 开发与运行证据：码道会话记录、MaaS 实调日志与可复核脚本 |
+| [docs/evidence/README.md](docs/evidence/README.md) | 开发与运行证据总览：码道双任务、MaaS 实调日志与公网部署核验命令 |
+| [docs/evidence/codearts/README.md](docs/evidence/codearts/README.md) | 华为云码道双任务证据：任务一统一数据协议（14 项）与任务二华为云 Skills 工程包（23 项） |
 | [docs/evidence/deploy/README.md](docs/evidence/deploy/README.md) | 公网部署证据：实例信息、`/healthz` 与 `/api/chat` 原始响应、浏览器实测截图 |
 
 ---
